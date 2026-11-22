@@ -30,6 +30,9 @@ function hostAllowed(h) {
 function redirectTarget(req) {
   if (process.env.REDIRECT_CANONICAL !== '1') return null;
   const b = bareHost(hostOf(req));
+  // Jamais de redirection depuis le domaine officiel lui-meme : si Railway
+  // donne ce domaine dans RAILWAY_PUBLIC_DOMAIN, le site bouclerait sur lui-meme
+  if (b === SITE_HOST || isLocalHost(b)) return null;
   if (b === 'www.' + SITE_HOST || /\.up\.railway\.app$/.test(b) || (process.env.RAILWAY_PUBLIC_DOMAIN && b === bareHost(process.env.RAILWAY_PUBLIC_DOMAIN))) return SITE + req.url;
   return null;
 }
