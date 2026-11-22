@@ -232,16 +232,27 @@
   .uv-p-infos{grid-template-columns:1fr}
 }
 /* Accueil, telephone : la section commence en haut de la page, sous l'en-tete
-   fixe (l'accroche reserve sa hauteur), et suit la hauteur reelle de l'ecran
-   (100dvh), barre de Safari ouverte ou repliee : le pied de page n'apparait
-   qu'en faisant defiler. 100vh pour les anciens navigateurs. */
+   fixe (l'accroche reserve sa hauteur), et fait la grande hauteur de l'ecran
+   (100lvh) : l'aplat de l'univers remplit aussi la zone derriere la barre
+   transparente de Safari, et le pied de page commence toujours sous le bas
+   reel de l'ecran (100vh pour les anciens navigateurs).
+   Le contenu reste dans la zone visible : ce qui est cale en bas remonte de
+   la hauteur cachee par la barre (--uv-sb = 100lvh - 100dvh) ou, barre
+   repliee, de la zone de securite du bas de l'ecran (la plus grande des deux). */
 @media (max-width:767px){
-  .uv--accueil{height:100vh;height:100dvh}
+  .uv--accueil{height:100vh;height:100lvh;--uv-sb:0px}
+  @supports (height:100dvh){.uv--accueil{--uv-sb:calc(100lvh - 100dvh)}}
+  .uv--accueil{--uv-bas:max(var(--uv-sb),env(safe-area-inset-bottom,0px))}
+  .uv--accueil .uv-countbar,.uv--accueil .uv-arrow{bottom:calc(5vh + var(--uv-bas))}
+  .uv--accueil .uv-tabs{bottom:calc(5vh + 62px + var(--uv-bas))}
+  .uv--accueil .uv-panel{bottom:calc(16px + var(--uv-bas))}
 }
-/* Temoin de la hauteur stable (100svh), lu par univers.js : la taille du
-   vinyle ne change pas quand la barre de Safari se replie */
-.uv-svh{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none}
+/* Temoins lus par univers.js : hauteur stable (100svh, la taille du vinyle ne
+   change pas quand la barre se replie) et hauteur visible (100dvh) */
+.uv-svh,.uv-dvh,.uv-sab{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none}
+.uv-sab{height:env(safe-area-inset-bottom,0px)}
 @supports (height:100svh){.uv-svh{height:100svh}}
+@supports (height:100dvh){.uv-dvh{height:100dvh}}
 
 /* Sous 600px : nom geant au-dessus du vinyle, le bas des lettres glisse
    derriere (sur les cotes, le vinyle et ses voisins le cacheraient
