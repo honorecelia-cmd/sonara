@@ -322,6 +322,13 @@ function uvCarrousel(sec,o){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
   [mobile,stack].forEach(function(mq){if(mq.addEventListener)mq.addEventListener('change',relayout);});
   window.addEventListener('resize',function(){if(stack.matches)paintGiant();});
+  // Barre de Safari qui s'ouvre ou se replie : la section (100lvh) ne change
+  // pas de taille, mais la zone visible si ; le contenu se recentre dedans
+  if(o.fit){
+    var vvTick=0, vvRe=function(){cancelAnimationFrame(vvTick);vvTick=requestAnimationFrame(relayout);};
+    window.addEventListener('resize',vvRe);
+    if(window.visualViewport)window.visualViewport.addEventListener('resize',vvRe);
+  }
 
   // ── Accueil : tout le premier ecran ─────────────────────────
   // Entre le bas de l'accroche et le haut de la rangee des univers : (mobile)
@@ -346,14 +353,18 @@ function uvCarrousel(sec,o){
   }
   // Hauteur stable de l'ecran (100svh), lue sur un temoin invisible ; 0 si le
   // navigateur ne connait pas svh
-  var svhProbe=null;
-  function stableHeight(){
-    if(!svhProbe){
-      svhProbe=document.createElement('div');svhProbe.className='uv-svh';svhProbe.setAttribute('aria-hidden','true');
-      document.body.appendChild(svhProbe);
+  var probes={};
+  function probeHeight(cls){
+    if(!probes[cls]){
+      probes[cls]=document.createElement('div');probes[cls].className=cls;probes[cls].setAttribute('aria-hidden','true');
+      document.body.appendChild(probes[cls]);
     }
-    return svhProbe.offsetHeight;
+    return probes[cls].offsetHeight;
   }
+  function stableHeight(){return probeHeight('uv-svh');}
+  // Hauteur visible (100dvh) : au-dessus de la barre de Safari quand elle est
+  // ouverte ; la section (100lvh) passe aussi derriere
+  function visibleHeight(){return probeHeight('uv-dvh');}
   function layout(){
     if(!o.fit||open)return;
     var H=sec.clientHeight, W=sec.clientWidth;
@@ -383,8 +394,13 @@ function uvCarrousel(sec,o){
     // Tailles (nom, vinyle) calculees sur la hauteur stable de l'ecran (100svh,
     // barre de Safari ouverte) : quand la barre se replie, la section (100dvh)
     // grandit mais seuls les espacements changent, pas le vinyle
-    var sH=stableHeight();
-    if(sH&&sH<H)avail-=H-sH;
+    // Taille calculee comme barre ouverte : le bas du contenu remonte alors de
+    // max(H - svh, zone de securite) ; maintenant de max(H - dvh, zone de securite)
+    var sH=stableHeight(), vH=visibleHeight()||H;
+    if(sH){
+      var sab=probeHeight('uv-sab'), basNow=Math.max(H-vH,sab), basRef=Math.max(H-sH,sab);
+      avail-=Math.max(0,basRef-basNow);
+    }
     // taille maximale du nom : proportionnelle a la largeur et a la place
     var cap=mob?Math.min(W*.22,avail*.14):Math.min(W*.1,avail*.2,150);
     var gap=function(c){return Math.max(14,c*.32);};
