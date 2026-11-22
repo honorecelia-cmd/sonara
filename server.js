@@ -108,16 +108,27 @@ function csp(req, html) {
 // de la page demandee (sonara.html sert l'accueil, /a-propos et /comment-jouer).
 const PAGES = {
   '/': { file: 'sonara.html', title: 'Sonara · THE Blind test caribéen',
-    desc: "Le blind test caribéen : écoute un extrait de dancehall, soca, zouk, kompa ou shatta, trouve l'artiste et le titre. Seul ou entre proches, gratuit." },
+    desc: "Sonara, le blind test antillais et caribéen gratuit : zouk, kompa, dancehall, soca, shatta… Trouve l'artiste et le titre, seul ou entre proches." },
   '/a-propos': { file: 'sonara.html', title: 'À propos · Sonara',
     desc: "L'histoire de Sonara, le blind test caribéen né d'une soirée entre frère et sœur : transmettre, rassembler, faire découvrir les sons de la Caraïbe et s'amuser." },
   '/comment-jouer': { file: 'sonara.html', title: 'Comment jouer · Sonara',
     desc: "Les règles de Sonara : choisis ton univers et ton son-nom, écoute l'extrait, trouve l'artiste et le titre. Jusqu'à 90 points par morceau, ×3 si tu réponds vite." },
   '/mentions-legales': { file: 'mentions-legales.html', title: 'Mentions légales · Sonara',
-    desc: "Mentions légales de Sonara, le blind test caribéen : éditeur, hébergeur, propriété intellectuelle et contact." },
+    desc: "Mentions légales de Sonara, le blind test musical caribéen gratuit : éditeur du site, hébergeur, propriété intellectuelle des extraits et moyens de contact." },
   '/politique-de-confidentialite': { file: 'politique-confidentialite.html', title: 'Politique de confidentialité · Sonara',
-    desc: "Ce que Sonara garde sur toi, pourquoi, combien de temps, et comment tout effacer. Sans compte, sans cookie." }
+    desc: "Politique de confidentialité de Sonara : ce que le blind test garde sur toi, pourquoi, combien de temps et comment tout effacer. Sans compte, sans cookie." }
 };
+// Donnees structurees de l'accueil (JSON-LD) : site et application web de jeu
+const LD_ACCUEIL = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': SITE + '/#site', name: 'Sonara', url: SITE + '/', inLanguage: 'fr', description: PAGES['/'].desc },
+    { '@type': 'WebApplication', '@id': SITE + '/#app', name: 'Sonara', url: SITE + '/', inLanguage: 'fr',
+      applicationCategory: 'GameApplication', genre: 'Blind test musical', operatingSystem: 'Tous (navigateur web)',
+      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      description: PAGES['/'].desc, isPartOf: { '@id': SITE + '/#site' } }
+  ]
+}).replace(/</g, '\\u003c');
 function escAttr(v) { return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 function withMeta(html, page, pathname) {
   const url = SITE + (pathname === '/' ? '/' : pathname), t = escAttr(page.title), d = escAttr(page.desc);
@@ -126,7 +137,8 @@ function withMeta(html, page, pathname) {
     .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*"/g, '$1' + d + '"')
     .replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*"/g, '$1' + t + '"')
     .replace(/(<meta property="og:url" content=")[^"]*"/, '$1' + url + '"')
-    .replace(/(<link rel="canonical" href=")[^"]*"/, '$1' + url + '"');
+    .replace(/(<link rel="canonical" href=")[^"]*"/, '$1' + url + '"')
+    .replace('</head>', pathname === '/' ? '<script type="application/ld+json">' + LD_ACCUEIL + '</script>\n</head>' : '</head>');
 }
 function sendHtml(req, res, file, opts) {
   opts = opts || {};
@@ -201,7 +213,10 @@ function sendStatic(req, res, sf, versioned) {
 // Le kit de design (kit.html) n'est servi qu'en local, jamais en production
 const PROD = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT || !!process.env.RAILWAY_ENVIRONMENT_NAME;
 
-const ROBOTS = 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n';
+// Indexation de tout le site, sauf les routes techniques : API, WebSocket,
+// extraits audio, salles de jeu (?salle=) et liens de Defi (/custom-xxxx)
+const ROBOTS = 'User-agent: *\nAllow: /\n' + ['/ws', '/room/', '/name/', '/score', '/leaderboard', '/custom', '/fr/custom', '/audio/', '/*?salle=', '/*&salle=']
+  .map(function (r) { return 'Disallow: ' + r + '\n'; }).join('') + '\nSitemap: ' + SITE + '/sitemap.xml\n';
 const SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   ['/', '/a-propos', '/comment-jouer', '/mentions-legales', '/politique-de-confidentialite'].map(function (u) {
     return '  <url><loc>' + SITE + u + '</loc></url>\n';
