@@ -29,7 +29,17 @@ var THEMES = {
     {t:'Les couleurs de l\'amour',a:'Christelle Rosette',preview:'/audio/Christelle_Rosette-Les_couleurs_de_lamour.mp3',cover:''},
     {t:'Ki jan kè fè',a:'Patrick St-Eloi',preview:'/audio/Patrick_St_Eloi-Ki_jan_ke_fe.mp3',cover:''},
     {t:'Ghetto face à face',a:'Jim Rama',preview:'/audio/Jim_Rama-Ghetto_face_a_face.mp3',cover:''},
-    {t:'Cette nuit',a:'Ridge ft Joyce',preview:'/audio/Ridge-Cette_nuit.mp3',cover:''}
+    {t:'Cette nuit',a:'Ridge ft Joyce',preview:'/audio/Ridge-Cette_nuit.mp3',cover:''},
+    {t:'Laisse-moi du temps',a:'Fanny J',preview:'/audio/Fanny_J-Laisse_moi_du_temps.mp3',cover:''},
+    {t:'Pas la peine',a:'Gessy Nataly & Cindy ft Michaël',preview:'/audio/Gessy_Nataly_Cindy_ft_Michael-Pas_la_peine.mp3',cover:''},
+    {t:'Je suis accro',a:'Kim',preview:'/audio/Kim-Je_suis_accro.mp3',cover:''},
+    {t:'Ma vie sans toi',a:'Marvin & Phyllisia Ross',preview:'/audio/Marvin_Phyllisia_Ross-Ma_vie_sans_toi.mp3',cover:''},
+    {t:'Doudou',a:'Maurane Voyer',preview:'/audio/Maurane_Voyer-Doudou.mp3',cover:''},
+    {t:'Tu me manques',a:'Nesly',preview:'/audio/Nesly-Tu_me_manques.mp3',cover:''},
+    {t:'Tempo 106',ta:['Energy'],a:'Njie',preview:'/audio/Njie-Tempo_106.mp3',cover:''},
+    {t:'Laisse-moi t\'aimer',a:'Stacy ft JmaX',preview:'/audio/Stacy_ft_JmaX-Laisse_moi_taimer.mp3',cover:''},
+    {t:'Lovinjitis',a:'Wizboyy Ofuasia ft Teeyah',preview:'/audio/Wizboyy_Ofuasia_ft_Teeyah-Lovinjitis.mp3',cover:''},
+    {t:'Amour impossible',a:'Yoan ft Milca',preview:'/audio/Yoan_ft_Milca-Amour_impossible.mp3',cover:''}
   ]},
   'kompa':    {n:'Kompa',          ic:'', dq:'tabou combo kompa haiti', tracks:[
     {t:'Tu es là',a:'Djapot',preview:'/audio/Djapot-Tu_es_la.mp3',cover:''},
@@ -57,7 +67,17 @@ var THEMES = {
     {t:'Ou pati',a:'Mikaben',preview:'/audio/Mika_Benjamin-Ou_pati.mp3',cover:''},
     {t:'Haïti chérie',a:'Jacques Sauveur Jean',preview:'/audio/Jacques_Sauveur_Jean-Haiti_cherie.mp3',cover:''},
     {t:'Lakay',a:'Tabou Combo',preview:'/audio/Tabou_Combo-Lakay.mp3',cover:''},
-    {t:'Pèdi kontwol',a:'Oswald ft Steves J. Bryan',preview:'/audio/Oswald_ft_Steves-Pedi_kontwol.mp3',cover:''}
+    {t:'Pèdi kontwol',a:'Oswald ft Steves J. Bryan',preview:'/audio/Oswald_ft_Steves-Pedi_kontwol.mp3',cover:''},
+    {t:'Apiyé',a:'Carimi',preview:'/audio/Carimi-Apiye.mp3',cover:''},
+    {t:'La familia',a:'Djakout Mizik',preview:'/audio/Djakout_Mizik-La_familia.mp3',cover:''},
+    {t:'I don\'t care',a:'Sweet Micky',preview:'/audio/Sweet_Micky-I_dont_care.mp3',cover:''},
+    {t:'Malad',ta:['Malade'],a:'Kai ft Richard Cave',preview:'/audio/Kai_ft_Richard_Cave-Malad.mp3',cover:''},
+    {t:'Espoir',ta:['Composition X'],a:'Les Difficiles de Pétion-Ville',preview:'/audio/Les_Difficiles_de_Petion_Ville-Espoir.mp3',cover:''},
+    {t:'Mabouya',a:'Tabou Combo',preview:'/audio/Tabou_Combo-Mabouya.mp3',cover:''},
+    {t:'Sam fe map peye',ta:['Sa m fè m ap peye'],a:'T-Vice',preview:'/audio/T_Vice-Sam_fe_map_peye.mp3',cover:''},
+    {t:'Lèlène chérie',a:'Shoogar Combo',preview:'/audio/Shoogar_Combo-Lelene_cherie.mp3',cover:''},
+    {t:'Tu me touches',a:'T-Vice',preview:'/audio/T_Vice-Tu_me_touches.mp3',cover:''},
+    {t:'New York City',a:'Tabou Combo',preview:'/audio/Tabou_Combo-New_York_City.mp3',cover:''}
   ]},
   'reggae':   {n:'Reggae',         ic:'', dq:'bob marley reggae jamaica', tracks:[
     {t:'Don\'t come back',a:'Tarrus Riley',preview:'/audio/Tarrus_Riley-Dont_come_back.mp3',cover:''},
@@ -92,7 +112,17 @@ var THEMES = {
     {t:'Can you play some more',a:'Beres Hammond ft Buju Banton',preview:'/audio/Beres_Hammond-Can_you_play_some_more.mp3',cover:''},
     {t:'I feel good',a:'Beres Hammond',preview:'/audio/Beres_Hammond-I_feel_good.mp3',cover:''},
     {t:'Want you back',a:'Singing Melody',preview:'/audio/Singing_Melody-Want_you_back.mp3',cover:''},
-    {t:'Rapture',a:'Koffee',preview:'/audio/Koffee-Rapture.mp3',cover:''}
+    {t:'Rapture',a:'Koffee',preview:'/audio/Koffee-Rapture.mp3',cover:''},
+    {t:'Could you be loved',a:'Bob Marley',preview:'/audio/Bob_Marley-Could_you_be_loved.mp3',cover:''},
+    {t:'Is this love',a:'Bob Marley',preview:'/audio/Bob_Marley-Is_this_love.mp3',cover:''},
+    {t:'Three little birds',a:'Bob Marley',preview:'/audio/Bob_Marley-Three_little_birds.mp3',cover:''},
+    {t:'Skankin\' sweet',a:'Chronixx',preview:'/audio/Chronixx-Skankin_sweet.mp3',cover:''},
+    {t:'Welcome to Jamrock',a:'Damian Marley',preview:'/audio/Damian_Marley-Welcome_to_Jamrock.mp3',cover:''},
+    {t:'Night nurse',a:'Gregory Isaacs',preview:'/audio/Gregory_Isaacs-Night_nurse.mp3',cover:''},
+    {t:'Many rivers to cross',a:'Jimmy Cliff',preview:'/audio/Jimmy_Cliff-Many_rivers_to_cross.mp3',cover:''},
+    {t:'Money in my pocket',a:'Dennis Brown',preview:'/audio/Dennis_Brown-Money_in_my_pocket.mp3',cover:''},
+    {t:'Legalize it',a:'Peter Tosh',preview:'/audio/Peter_Tosh-Legalize_it.mp3',cover:''},
+    {t:'Pressure drop',a:'Toots and the Maytals',preview:'/audio/Toots_and_the_Maytals-Pressure_drop.mp3',cover:''}
   ]},
   'dancehall':{n:'Dancehall',      ic:'', dq:'sean paul dancehall shaggy', tracks:[
     {t:'Poumpoumbambam',a:'Magic ft Magic',preview:'/audio/Magic_ft_Magic-Poumpoumbambam.mp3',cover:''},
@@ -125,7 +155,18 @@ var THEMES = {
     {t:'Tagada',a:'DJ Ken ft Kima & Kalash',preview:'/audio/Kalash_ft_Kima-Tagada.mp3',cover:''},
     {t:'Laptop',a:'Kalash ft Maureen',preview:'/audio/Kalash_ft_Maureen-Laptop.mp3',cover:''},
     {t:'Ghetto Story',a:'Baby Cham ft Alicia Keys',preview:'/audio/Baby_Cham_ft_Alicia_Keys-Ghetto_Story.mp3',cover:''},
-    {t:'Talk to me nuh',a:'Shenseea',preview:'/audio/Shenseea-Talk_to_me_nuh.mp3',cover:''}
+    {t:'Talk to me nuh',a:'Shenseea',preview:'/audio/Shenseea-Talk_to_me_nuh.mp3',cover:''},
+    {t:'Capitaine',a:'DJ Leska ft Shannon',preview:'/audio/DJ_Leska_ft_Shannon-Capitaine.mp3',cover:''},
+    {t:'Bad Cendrillon',a:'Kryssy ft DJ Glad',preview:'/audio/Kryssy_ft_DJ_Glad-Bad_Cendrillon.mp3',cover:''},
+    {t:'Up and down',a:'Kryssy ft Foxii',preview:'/audio/Kryssy_ft_Foxii-Up_and_down.mp3',cover:''},
+    {t:'No time to watts',a:'Mad General',preview:'/audio/Mad_General-No_time_to_watts.mp3',cover:''},
+    {t:'Tchin tchin',a:'Saa\'Turn',preview:'/audio/Saaturn-Tchin_tchin.mp3',cover:''},
+    {t:'Le céliba ka ba',a:'Saa\'Turn ft DJ Mafieu',preview:'/audio/Saaturn_ft_DJ_Mafieu-Le_celiba_ka_ba.mp3',cover:''},
+    {t:'Professionnel',a:'Saa\'Turn',preview:'/audio/Saaturn-Professionnel.mp3',cover:''},
+    {t:'Ho la la',a:'Saa\'Turn',preview:'/audio/Saaturn-Ho_la_la.mp3',cover:''},
+    {t:'Sophie',a:'X-Man',preview:'/audio/X_Man-Sophie.mp3',cover:''},
+    {t:'Kosto',a:'X-Man',preview:'/audio/X_Man-Kosto.mp3',cover:''},
+    {t:'Pineco',a:'X-Man ft Natoxie',preview:'/audio/X_Man_ft_Natoxie-Pineco.mp3',cover:''}
   ]},
   'soca':     {n:'Soca',           ic:'', dq:'machel montano soca trinidad', tracks:[
     {t:'Push your hand',a:'Ridge ft Dirty Dawg Pudaz & Kenny 4 Life',preview:'/audio/Ridge-Push_your_hand.mp3',cover:''},
@@ -155,7 +196,17 @@ var THEMES = {
     {t:'Famalay',a:'Skinny Fabulous ft Machel Montano & Bunji Garlin',preview:'/audio/Famalay-Skinny_Machel_Bunji.mp3',cover:''},
     {t:'We ready',a:'Nailah Blackman ft Shenseea',preview:'/audio/Nailah_Blackman_ft_Shenseea-We_ready.mp3',cover:''},
     {t:'Congrats Te Amo',a:'Mr. Vegas',preview:'/audio/Mr_Vegas-Congrats_Te_Amo.mp3',cover:''},
-    {t:'Close to me',a:'Kes ft Shenseea',preview:'/audio/Kes_ft_Shenseea-Close_to_me.mp3',cover:''}
+    {t:'Close to me',a:'Kes ft Shenseea',preview:'/audio/Kes_ft_Shenseea-Close_to_me.mp3',cover:''},
+    {t:'Hot hot hot',a:'Arrow',preview:'/audio/Arrow-Hot_hot_hot.mp3',cover:''},
+    {t:'Carnival tabanca',a:'Bunji Garlin',preview:'/audio/Bunji_Garlin-Carnival_tabanca.mp3',cover:''},
+    {t:'Differentology',a:'Bunji Garlin',preview:'/audio/Bunji_Garlin-Differentology.mp3',cover:''},
+    {t:'Turn me on',a:'Kevin Lyttle',preview:'/audio/Kevin_Lyttle-Turn_me_on.mp3',cover:''},
+    {t:'Sleeping in your bed',a:'Michelle Sylvester',preview:'/audio/Michelle_Sylvester-Sleeping_in_your_bed.mp3',cover:''},
+    {t:'Roll it gal',a:'Alison Hinds',preview:'/audio/Alison_Hinds-Roll_it_gal.mp3',cover:''},
+    {t:'Controller',a:'Square One',preview:'/audio/Square_One-Controller.mp3',cover:''},
+    {t:'Bacchanal time',a:'Super Blue',preview:'/audio/Super_Blue-Bacchanal_time.mp3',cover:''},
+    {t:'Tempted to touch',a:'Rupee',preview:'/audio/Rupee-Tempted_to_touch.mp3',cover:''},
+    {t:'Follow the leader',a:'The Soca Boys',preview:'/audio/The_Soca_Boys-Follow_the_leader.mp3',cover:''}
   ]},
   'shatta':   {n:'Shatta',         ic:'', dq:'kalash martinique admiral t', tracks:[
     {t:'OPA',a:'Natoxie ft Kenjox & Sage FWI',preview:'/audio/Sage-OPA.mp3',cover:''},
@@ -183,7 +234,16 @@ var THEMES = {
     {t:'Gregoire',a:'Natoxie ft Kenjox & Twinsizz',preview:'/audio/Natoxie-Gregoire.mp3',cover:''},
     {t:'Vieux clébard',a:'TKD ft Natoxie',preview:'/audio/Natoxie-Vieux_clebard.mp3',cover:''},
     {t:'Comme à la maison',a:'QLM',preview:'/audio/QLM-Comme_a_la_maison.mp3',cover:''},
-    {t:'Horny',ta:['Hornie'],a:'Natoxie ft Kalash & Mafio House',preview:'/audio/Kalash-Horny.mp3',cover:''}
+    {t:'Horny',ta:['Hornie'],a:'Natoxie ft Kalash & Mafio House',preview:'/audio/Kalash-Horny.mp3',cover:''},
+    {t:'Pardon maman',a:'Bamby',preview:'/audio/Bamby-Pardon_maman.mp3',cover:''},
+    {t:'Pas jalouse',a:'Bamby ft Kerchak',preview:'/audio/Bamby_ft_Kerchak-Pas_jalouse.mp3',cover:''},
+    {t:'Bodé',a:'DJ Skycee & Miimii',preview:'/audio/DJ_Skycee_Miimii-Bode_flip.mp3',cover:''},
+    {t:'Hot gyal time',a:'Jahlys, DJ Doubi & Bimax',preview:'/audio/Jahlys_DJ_Doubi_Bimax-Hot_gyal_time.mp3',cover:''},
+    {t:'TTN',a:'Miimii ft LeJuh & Pyroman',preview:'/audio/Miimii_ft_LeJuh_Pyroman-TTN.mp3',cover:''},
+    {t:'6 o\'clock',a:'Miimii',preview:'/audio/Miimii-6_oclock.mp3',cover:''},
+    {t:'BMW',a:'Natoxie ft Bamby',preview:'/audio/Natoxie_ft_Bamby-BMW.mp3',cover:''},
+    {t:'Pow pow',ta:['Allo doudou'],a:'Niska ft Miimii & Litleboy',preview:'/audio/Niska_ft_Miimii_Litleboy-Pow_pow.mp3',cover:''},
+    {t:'Bouge',a:'Shannon ft Leto',preview:'/audio/Shannon_ft_Leto-Bouge.mp3',cover:''}
   ]},
   'trap':     {n:'Trap Antillais', ic:'', dq:'kalash criminel trap antillais', tracks:[
     {t:'Trap Back',a:'Railfé',preview:'/audio/Railfe-Trap_Back.mp3',cover:''},
@@ -211,7 +271,17 @@ var THEMES = {
     {t:'Koussi koussa',a:'Kalash ft Niska',preview:'/audio/Kalash_ft_Niska-Koussi_koussa.mp3',cover:''},
     {t:'Mada',a:'Kalash',preview:'/audio/Kalash-Mada.mp3',cover:''},
     {t:'Work and chill',a:'DEBROUYA',preview:'/audio/DEBROUYA-Work_and_chill.mp3',cover:''},
-    {t:'HD',a:'Titis ft Railfé',preview:'/audio/Railfe_ft_Titis-HD.mp3',cover:''}
+    {t:'HD',a:'Titis ft Railfé',preview:'/audio/Railfe_ft_Titis-HD.mp3',cover:''},
+    {t:'97 Hood',a:'Lé Will & Deuspi',preview:'/audio/Le_Will_Deuspi-97_Hood.mp3',cover:''},
+    {t:'An paka fè jump up',a:'Twispa',preview:'/audio/Twispa-An_paka_fe_jump_up.mp3',cover:''},
+    {t:'Fredo Santana',a:'Evil Pichon',preview:'/audio/Evil_Pichon-Fredo_Santana.mp3',cover:''},
+    {t:'Don\'t like (remix)',ta:['Don\'t like'],a:'Evil Pichon',preview:'/audio/Evil_Pichon-Dont_like_remix.mp3',cover:''},
+    {t:'Fuck you Big Tasty',a:'Evil Pichon',preview:'/audio/Evil_Pichon-Fuck_you_Big_Tasty.mp3',cover:''},
+    {t:'Jivré mwen',a:'Twispa',preview:'/audio/Twispa-Jivre_mwen.mp3',cover:''},
+    {t:'Move machine',a:'Omerta',preview:'/audio/Omerta-Move_machine.mp3',cover:''},
+    {t:'Terresainville (remix)',ta:['Terresainville'],a:'Original Pirates ft Railfé, Cleevens, Lighta, Apoklyps & Tency',preview:'/audio/Original_Pirates_ft_Railfe-Terresainville_remix.mp3',cover:''},
+    {t:'Sans commentaire',a:'Gambi G, Larose & Walton ft Warped',preview:'/audio/Gambi_G-Sans_commentaire.mp3',cover:''},
+    {t:'Talk badness',a:'Sansand',preview:'/audio/Sansand-Talk_badness.mp3',cover:''}
   ]},
   'rap':      {n:'Rap Caribéen',   ic:'', dq:'wyclef jean rap caribbean', tracks:[
     {t:'Sa bizar',a:'Mali',preview:'/audio/Mali-Sa_bizar.mp3',cover:''},
@@ -230,7 +300,18 @@ var THEMES = {
     {t:'Né pour réussir',a:'Ken Vybz',preview:'/audio/Ken_Vybz-Ne_pour_reussir.mp3',cover:''},
     {t:'Sixteen',a:'Rvssian ft Vybz Kartel & Trippie Redd',preview:'/audio/Vybz_Kartel_ft_Trippie_Red-Sixteen.mp3',cover:''},
     {t:'Stay so',a:'Busy Signal',preview:'/audio/Busy_Signal-Stay_so.mp3',cover:''},
-    {t:'2 ti mo',a:'Warped',preview:'/audio/Warped-2_ti_mo.mp3',cover:''}
+    {t:'2 ti mo',a:'Warped',preview:'/audio/Warped-2_ti_mo.mp3',cover:''},
+    {t:'Les méchants c\'est nous',a:'6enny',preview:'/audio/6enny-Les_mechants_cest_nous.mp3',cover:''},
+    {t:'In da hood',a:'BRN',preview:'/audio/BRN-In_da_hood.mp3',cover:''},
+    {t:'Chanjé',a:'Cita',preview:'/audio/Cita-Chanje.mp3',cover:''},
+    {t:'Obligé',a:'Flash',preview:'/audio/Flash-Oblige.mp3',cover:''},
+    {t:'Humm',a:'Piwone',preview:'/audio/Piwone-Humm.mp3',cover:''},
+    {t:'Capiche',a:'Kevni',preview:'/audio/Kevni-Capiche.mp3',cover:''},
+    {t:'Plis',a:'Larose',preview:'/audio/Larose-Plis.mp3',cover:''},
+    {t:'APAW',a:'Matieu White',preview:'/audio/Matieu_White-APAW.mp3',cover:''},
+    {t:'Cool',a:'Smally King ft Reyel Ay',preview:'/audio/Smally_King_ft_Reyel_Ay-Cool.mp3',cover:''},
+    {t:'Toujours dans le bloc',a:'Tiitof',preview:'/audio/Tiitof-Toujours_dans_le_bloc.mp3',cover:''},
+    {t:'Story',a:'Young Chang MC',preview:'/audio/Young_Chang_MC-Story.mp3',cover:''}
   ]},
   // Dennery Segment (Sainte-Lucie). Artiste ou titre a corriger : ne changer
   // que t / a (preview = nom du fichier, inchange) ; morceaux encore douteux
@@ -268,7 +349,16 @@ var THEMES = {
     {t:'Showtime',a:'Machel Montano',preview:'/audio/Machel_Montano-Showtime.mp3',cover:''},
     {t:'Dip',a:'Shal Marshall',preview:'/audio/Shal_Marshall-Dip.mp3',cover:''},
     {t:'Lost and found',a:'Preedy',preview:'/audio/Preedy-Lost_and_found.mp3',cover:''},
-    {t:'Dansa',a:'Klassik Frescobar',preview:'/audio/Klassik_Frescobar-Dansa.mp3',cover:''}
+    {t:'Dansa',a:'Klassik Frescobar',preview:'/audio/Klassik_Frescobar-Dansa.mp3',cover:''},
+    {t:'Tek tek',a:'Chester ft Mikado',preview:'/audio/Chester_ft_Mikado-Tek_tek.mp3',cover:''},
+    {t:'Features',a:'Cooyah ft Rankin',preview:'/audio/Cooyah_ft_Rankin-Features.mp3',cover:''},
+    {t:'Makuku',a:'French Man',preview:'/audio/French_Man-Makuku.mp3',cover:''},
+    {t:'By nom',a:'Mighty ft Blackboy & Busy Twist',preview:'/audio/Mighty_ft_Blackboy_Busy_Twist-By_nom.mp3',cover:''},
+    {t:'La moto',a:'Motto & Mikado',preview:'/audio/Motto_Mikado-La_moto.mp3',cover:''},
+    {t:'Nokia',a:'Motto ft Mikado',preview:'/audio/Motto_ft_Mikado-Nokia.mp3',cover:''},
+    {t:'Sorry I not in it',a:'Samo ft Rankin',preview:'/audio/Samo_ft_Rankin-Sorry_I_not_in_it.mp3',cover:''},
+    {t:'Oku jook',a:'Tallyboy ft Barbor, Kala & Rankin',preview:'/audio/Tallyboy_ft_Barbor_Kala_Rankin-Oku_jook.mp3',cover:''},
+    {t:'Tanto (Sho ba yo)',ta:['Tanto','Sho ba yo'],a:'Teamfoxx',preview:'/audio/Teamfoxx-Tanto.mp3',cover:''}
   ]},
 };
 
@@ -799,6 +889,19 @@ var ARTISTES_SEP=/(?:^|\s)(?:ft|feat)\.?(?=\s)|&|,/i;
 function splitArtists(a){
   return a.split(/\s+(?:ft|feat)\.?\s+|\s*&\s*|\s*,\s*/i).map(function(s){return s.trim();}).filter(function(s){return s.length>1;});
 }
+// Autres noms acceptes pour un artiste (le credit affiche ne change pas) :
+// valent pour tous les morceaux ou il apparait, seul ou en featuring
+var ARTISTES_ALIAS={
+  'Miimii':['Miimii KDS'],
+  'Evil Pichon':['Evil P'],
+  'Les Difficiles de Pétion-Ville':['Les Difficiles']
+};
+function aliasOk(v,a){
+  var noms=[a].concat(ARTISTES_SEP.test(a)?splitArtists(a):[]);
+  return noms.some(function(n){
+    return (ARTISTES_ALIAS[n]||[]).some(function(x){return lev(v,x)<=Math.max(2,Math.min(4,Math.floor(x.length/4)));});
+  });
+}
 function tryGuess(v,byUser){
   if(!v.trim())return;
   var q=G.qs[G.cq];if(!q)return;
@@ -815,6 +918,7 @@ function tryGuess(v,byUser){
       return art.length>1&&lev(v,art)<=Math.max(2,Math.min(4,Math.floor(art.length/4)));
     });
   }
+  if(!matchA&&!G.foundA)matchA=aliasOk(v,q.a);
 
   // ── Match titre (Levenshtein) ──
   var matchT=!G.foundT&&titleOk(v,q);
@@ -840,6 +944,8 @@ function tryGuess(v,byUser){
         var arts=splitArtists(q.a);
         p2matchA=arts.some(function(a){return a.length>1&&lev(part2,a)<=Math.max(2,Math.floor(a.length/4));});
       }
+      if(!p1matchA)p1matchA=aliasOk(part1,q.a);
+      if(!p2matchA)p2matchA=aliasOk(part2,q.a);
       if((p1matchA&&p2matchT)||(p1matchT&&p2matchA)){
         matchA=true;matchT=true;break;
       }
