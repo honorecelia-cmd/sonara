@@ -120,14 +120,13 @@ const ORPHELINS_CONNUS = [
   'Alex_Catherine-Lona.mp3', 'Arly_Lariviere-Cauchemar.mp3', 'Arly_Lariviere-Is_it_real.mp3',
   'Arly_Lariviere-Why_do_you_say.mp3', 'Bedjine-Tout_va_bien.mp3', 'Blade-Sa_tro_evidan.mp3',
   'Bruce_Little-SKLM.mp3', 'Criminal-Le_Will_Deuspi.mp3', 'Don_Snoop-Superhero.mp3',
-  'Evil_Pichon-Dont_like_remix.mp3', 'Evil_Pichon-Evil_anthem.mp3', 'Fanny_J-Laisse_moi_du_temps.mp3',
-  'Gambi_G-Sans_commentaire.mp3', 'Gifta-Lock_me_up.mp3', 'Jah_Cure-Never_find.mp3',
+  'Evil_Pichon-Evil_anthem.mp3', 'Gifta-Lock_me_up.mp3', 'Jah_Cure-Never_find.mp3',
   'Joe_Dwet_File-4_kampe.mp3', 'Kalash-Lambis.mp3', 'Kalash-Nefertiti.mp3', 'Kalash-So_coman.mp3',
   'Kalash_ft_Booba-Rouge_et_bleu.mp3', 'Latop-Barillet.mp3', 'Lyrrix_ft_Pon2mik-Zeb_la_i_fo.mp3',
   'Masicka-They_dont_know.mp3', 'Meryl-Beni.mp3', 'Meryl-Coucou.mp3', 'Nu_Look-Confessions.mp3',
-  'TKD-Pilule.mp3', 'Tarrus_Riley-Shes_royal.mp3', 'Tiitof-Toujours_dans_le_bloc.mp3',
-  'Tkimp_Gee-Manman_di_mwen.mp3', 'Tkimp_Gee-Reussir_ou_mourir.mp3',
-  'Tkimp_Gee_ft_Walton-Pa_pe_ban_mwen.mp3', 'Vybz_Kartel-Bend_like_banana.mp3'
+  'TKD-Pilule.mp3', 'Tarrus_Riley-Shes_royal.mp3', 'Tkimp_Gee-Manman_di_mwen.mp3',
+  'Tkimp_Gee-Reussir_ou_mourir.mp3', 'Tkimp_Gee_ft_Walton-Pa_pe_ban_mwen.mp3',
+  'Vybz_Kartel-Bend_like_banana.mp3'
 ];
 try {
   const dir = path.join(ROOT, 'audio');
