@@ -58,14 +58,33 @@ attendu('combine titre puis artiste', happy, 'pum pum happy Kartel Vybz', true, 
 attendu('un seul mot (artiste)', alex, 'Catherine', false, false);
 attendu('un seul mot (artiste)', alex, 'Alex', false, false);
 attendu('un seul mot (titre)', happy, 'happy', false, false);
-attendu('mot en moins (titre)', happy, 'pum happy', false, false);
+// LIMITE CONNUE : « happy pum » (ordre normal, un « pum » en moins) est accepte par la
+// tolerance de faute existante, mais « pum happy » (ordre inverse) est refuse : la
+// comparaison mot par mot exige le meme nombre de mots que la reponse.
+attendu('limite connue : mot en moins + ordre inverse', happy, 'pum happy', false, false);
 attendu('mot en moins (titre)', happy, 'pum pum', false, false);
 // Deja acceptes avant (tolerance aux fautes sur le titre entier) : inchange
 attendu('existant : faute proche', happy, 'happy happy pum', false, true);
 attendu('existant : faute proche', happy, 'happy pum', false, true);
 attendu('autre artiste', alex, 'Catherine Ringer', false, false);
-// Ordre libre = mots exacts : pas de faute toleree en plus du melange
-attendu('faute + ordre inverse', alex, 'Catherin Alex', false, false);
+// ── Ordre inverse + faute : meme tolerance que dans l'ordre normal ──
+attendu('faute + ordre inverse (artiste)', alex, 'Catherin Alex', true, false);
+attendu('faute + ordre inverse (titre)', happy, 'pum pum hapy', false, true);
+attendu('faute + ordre inverse (article)', morceau('Vybz Kartel', 'The comet'), 'comt The', false, true);
+attendu('faute + ordre inverse, pas sur le mauvais champ', alex, 'Catherin Alex', true, false);
+attendu('faute + ordre inverse, pas sur le mauvais champ', happy, 'pum pum hapy', false, true);
+// Restent refuses
+attendu('trop de fautes + ordre inverse', alex, 'Kathrin Alx', false, false);
+attendu('mot en moins + faute', happy, 'pum hapy', false, false);
+attendu('un seul mot avec faute', alex, 'Catherin', false, false);
+attendu('autre artiste proche (Ken Vybz)', happy, 'Ken Vybz', false, false);
+attendu('autre artiste proche (Vybz Kartel)', morceau('Ken Vybz', 'Né pour réussir'), 'Kartel Vybz', false, false);
+attendu('autre artiste proche (Lyrikal)', morceau('Tina Ly', 'À tes côtés'), 'Lyrikal', false, false);
+// Collisions qu'aurait creees une comparaison sur les mots tries et colles (« 2 ti mo » -> « 2moti ») :
+// la comparaison mot par mot les refuse
+attendu('autre titre proche (La moto)', morceau('Warped', '2 ti mo'), 'La moto', false, false);
+attendu('autre titre proche (moto)', morceau('Warped', '2 ti mo'), 'moto', false, false);
+attendu('autre titre proche (2 ti mo)', morceau('Motto & Mikado', 'La moto'), '2 ti mo', false, false);
 // Les tolerances existantes ne changent pas
 attendu('faute ordre normal', alex, 'Alex Catherin', true, false);
 attendu('faute ordre normal', happy, 'Vybz Kartell', true, false);
