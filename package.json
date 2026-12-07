@@ -5,7 +5,8 @@
   "scripts": {
     "check": "node --check server.js && node --check sonara.js && node scripts/check-assets.js",
     "prestart": "npm run check",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node tests/reponses.test.js"
   },
   "engines": {
     "node": ">=18"

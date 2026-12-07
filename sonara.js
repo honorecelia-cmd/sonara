@@ -870,6 +870,16 @@ function lev(a,b){
   for(var i=1;i<=m;i++)for(var j=1;j<=n;j++)dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
   return dp[m][n];
 }
+// Ordre des mots libre : la saisie contient exactement les memes mots que la
+// reponse (apres normalize, mot par mot), dans n'importe quel ordre.
+// Sans faute tolérée ; ne joue que si la reponse a au moins deux mots.
+function mots(s){
+  return s.trim().split(/\s+/).map(normalize).filter(Boolean).sort();
+}
+function memesMots(s,ref){
+  var a=mots(s),b=mots(ref);
+  return b.length>1&&a.length===b.length&&a.join(' ')===b.join(' ');
+}
 function isClose(v,ref){
   if(!v.trim())return false;
   var tol=Math.min(5,Math.floor(ref.length/3));
@@ -880,7 +890,7 @@ function isClose(v,ref){
 // aux fautes que pour le titre (calculee sur la longueur de chaque reference)
 function titleOk(s,q){
   return [q.t].concat(q.ta||[]).some(function(ref){
-    return lev(s,ref)<=Math.max(2,Math.min(4,Math.floor(ref.length/4)));
+    return lev(s,ref)<=Math.max(2,Math.min(4,Math.floor(ref.length/4)))||memesMots(s,ref);
   });
 }
 // Artistes d'un credit : separes par « ft », « feat » (mots entiers), « & »
@@ -899,7 +909,7 @@ var ARTISTES_ALIAS={
 function aliasOk(v,a){
   var noms=[a].concat(ARTISTES_SEP.test(a)?splitArtists(a):[]);
   return noms.some(function(n){
-    return (ARTISTES_ALIAS[n]||[]).some(function(x){return lev(v,x)<=Math.max(2,Math.min(4,Math.floor(x.length/4)));});
+    return (ARTISTES_ALIAS[n]||[]).some(function(x){return lev(v,x)<=Math.max(2,Math.min(4,Math.floor(x.length/4)))||memesMots(v,x);});
   });
 }
 function tryGuess(v,byUser){
@@ -910,12 +920,12 @@ function tryGuess(v,byUser){
   var vNorm=normalize(v);
 
   // ── Match artiste (Levenshtein) ──
-  var matchA=!G.foundA&&lev(v,q.a)<=tolA;
+  var matchA=!G.foundA&&(lev(v,q.a)<=tolA||memesMots(v,q.a));
   // Plusieurs artistes credites (ft, feat, &, virgule) : un seul suffit
   if(!matchA&&!G.foundA&&ARTISTES_SEP.test(q.a)){
     var artists=splitArtists(q.a);
     matchA=artists.some(function(art){
-      return art.length>1&&lev(v,art)<=Math.max(2,Math.min(4,Math.floor(art.length/4)));
+      return art.length>1&&(lev(v,art)<=Math.max(2,Math.min(4,Math.floor(art.length/4)))||memesMots(v,art));
     });
   }
   if(!matchA&&!G.foundA)matchA=aliasOk(v,q.a);
@@ -931,18 +941,18 @@ function tryGuess(v,byUser){
     for(var sp=1;sp<words.length;sp++){
       var part1 = words.slice(0,sp).join(' ');
       var part2 = words.slice(sp).join(' ');
-      var p1matchA = lev(part1,q.a)<=Math.max(2,Math.min(4,Math.floor(q.a.length/4)));
+      var p1matchA = lev(part1,q.a)<=Math.max(2,Math.min(4,Math.floor(q.a.length/4)))||memesMots(part1,q.a);
       var p1matchT = titleOk(part1,q);
-      var p2matchA = lev(part2,q.a)<=Math.max(2,Math.min(4,Math.floor(q.a.length/4)));
+      var p2matchA = lev(part2,q.a)<=Math.max(2,Math.min(4,Math.floor(q.a.length/4)))||memesMots(part2,q.a);
       var p2matchT = titleOk(part2,q);
       // Aussi vérifier avec les artistes feat
       if(!p1matchA&&ARTISTES_SEP.test(q.a)){
         var arts=splitArtists(q.a);
-        p1matchA=arts.some(function(a){return a.length>1&&lev(part1,a)<=Math.max(2,Math.floor(a.length/4));});
+        p1matchA=arts.some(function(a){return a.length>1&&(lev(part1,a)<=Math.max(2,Math.floor(a.length/4))||memesMots(part1,a));});
       }
       if(!p2matchA&&ARTISTES_SEP.test(q.a)){
         var arts=splitArtists(q.a);
-        p2matchA=arts.some(function(a){return a.length>1&&lev(part2,a)<=Math.max(2,Math.floor(a.length/4));});
+        p2matchA=arts.some(function(a){return a.length>1&&(lev(part2,a)<=Math.max(2,Math.floor(a.length/4))||memesMots(part2,a));});
       }
       if(!p1matchA)p1matchA=aliasOk(part1,q.a);
       if(!p2matchA)p2matchA=aliasOk(part2,q.a);
