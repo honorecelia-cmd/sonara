@@ -55,6 +55,15 @@ var UV_POCHETTES_V='20261116';
 function uvV(src){return src?src+'?v='+UV_POCHETTES_V:src;}
 // Version 400px (vinyles du carrousel et du parcours, petites vignettes)
 function uvSmall(src){return src?String(src).replace(/\/img\/pochettes\/([\w-]+\.webp)$/,'/img/pochettes/400/$1'):src;}
+// Pochette 400px d'un univers (etiquette des vinyles du parcours et du jeu)
+// telechargee et decodee a l'avance : aucune etiquette vide a l'affichage
+var uvPreCache={};
+function uvPrecharger(slug){
+  var src=uvCover(slug,true);
+  if(!src||uvPreCache[src])return;
+  var im=new Image();im.decoding='async';im.src=src;uvPreCache[src]=im;
+  if(im.decode)im.decode().catch(function(){});
+}
 // small : version 400px (affichage de 400px au plus a l'ecran)
 function uvCover(slug,small){
   for(var k=0;k<UNIVERS.length;k++)if(UNIVERS[k].slug===slug){var im=UNIVERS[k].image;return im?uvV(small?uvSmall(im):im):null;}
@@ -143,6 +152,16 @@ function uvVinyl(u,spin,neutral,named){
   return '<span class="vy'+(spin?' vy--spin':'')+(nf?' vy--named':'')+'" style="--vy-color:'+disc+';--vy-label:'+u.couleur+'">'+
     '<span class="vy-spin"><span class="vy-disc"></span><span class="vy-label">'+label+'</span><span class="vy-hole"></span></span>'+
     '<span class="vy-sheen"></span></span>';
+}
+
+// Rotation des vinyles calee sur une horloge commune (debut de la page) : un
+// vinyle cree ou remplace reprend l'angle des autres au lieu de repartir de
+// 0 degre. Toutes les vinyles d'une meme duree tournent alors ensemble.
+function uvPhase(root){
+  if(!root||!root.getAnimations)return;
+  root.getAnimations({subtree:true}).forEach(function(a){
+    if(a.animationName==='vy-spin')a.startTime=0;
+  });
 }
 
 // ── Composant carrousel des univers ─────────────────────────────

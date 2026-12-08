@@ -104,13 +104,25 @@ try {
   let bad = 0;
   slugs.forEach((s) => {
     if (!themes.includes(s)) { fail('univers ' + s + ' : absent de THEMES (sonara.js)'); bad++; }
-    ['soloTheme', 'multiTheme'].forEach((on) => {
-      if (!html.includes('data-on="' + on + '" data-arg="' + s + '"')) { fail('univers ' + s + ' : pastille ' + on + ' absente de sonara.html'); bad++; }
-    });
   });
   themes.forEach((t) => { if (!slugs.includes(t)) { fail('THEMES ' + t + ' : absent de UNIVERS (univers.js)'); bad++; } });
-  if (!bad) ok(slugs.length + ' univers declares partout (UNIVERS, THEMES, choix solo et salle)');
+  // Choix de l'univers (parcours, Creer une salle) : construits depuis UNIVERS
+  if (!bad) ok(slugs.length + ' univers declares partout (UNIVERS et THEMES)');
 } catch (e) { fail('verif univers impossible : ' + e.message); }
+
+// 5 bis. Polices : chaque fichier cite par fonts/fonts.css ou precharge par
+// sonara.html existe dans fonts/ et n'est pas vide
+try {
+  const css = fs.readFileSync(path.join(ROOT, 'fonts', 'fonts.css'), 'utf8');
+  const cites = new Set([...css.matchAll(/url\(\/fonts\/([\w-]+\.woff2)\)/g)].map((m) => m[1]));
+  [...html.matchAll(/<link rel="preload" href="\/fonts\/([\w-]+\.woff2)"/g)].forEach((m) => cites.add(m[1]));
+  let manquantes = 0;
+  cites.forEach((f) => {
+    const p = path.join(ROOT, 'fonts', f);
+    if (!fs.existsSync(p) || fs.statSync(p).size < 1000) { fail('police manquante ou vide : fonts/' + f); manquantes++; }
+  });
+  if (!manquantes) ok(cites.size + ' fichiers de police cites, tous presents');
+} catch (e) { fail('verif polices impossible : ' + e.message); }
 
 // 6. Extraits audio : chaque morceau de THEMES a son fichier dans audio/
 // (non vide), par univers ; aucun fichier de audio/ hors des listes.

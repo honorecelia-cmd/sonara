@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    SONARA, parcours avant la partie (#s-parcours)
    Etape 1, Choisis ton univers : composant .uv de la section 03 (univers.css)
-   Etape 2, Choisis ton son-nom : meme aplat et meme nom geant, seule la
+   Etape 2, Choisis ton pseudo : meme aplat (sans le nom geant), seule la
    carte change (data-step="2" sur la section).
    Comportement : ecran-univers.js et ecran-sonnom.js. Tokens de la landing
    et du kit uniquement. Charge apres sonara.css et univers.css.
@@ -28,6 +28,12 @@
 .pc-back:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .pc-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pc-logo{display:block;height:28px;width:auto}
+/* Logo Sonara en masque : prend la couleur du texte (blanc a l'etape 1, creme a l'etape 2 et en jeu) */
+.sn-logo-mask{
+  display:block;aspect-ratio:805.16/574.05;background:currentColor;
+  -webkit-mask:url('/img/logo_sonara.svg') center/contain no-repeat;mask:url('/img/logo_sonara.svg') center/contain no-repeat;
+}
+.pc-logo.sn-logo-mask{color:#fff}
 /* Indicateur d'etape (.pc-step, comme l'etape 2) + titre */
 .pc-head{position:absolute;left:var(--neb-margin);top:84px;z-index:4;pointer-events:none}
 .pc-head h1{
@@ -48,13 +54,12 @@
 .uv--jeu .uv-tabs{left:calc(var(--neb-margin) + 200px)}
 
 /* ═══════════════════════ PASSAGE D'UNE ETAPE A L'AUTRE ═══════════════════════
-   Etape 1 : aplat de l'univers. Etape 2 : le degrade du hero de la landing
-   apparait en fondu par-dessus, l'interface du carrousel s'efface, la carte
-   arrive. */
-.pc .uv-stage,.pc .uv-ui,.pc-head,.pc-step2,.pc-hero{transition:opacity .35s var(--sn-ease),visibility 0s linear,transform .35s var(--sn-ease)}
+   Les deux etapes gardent l'aplat de l'univers (.uv-bg) : a l'etape 2,
+   l'interface du carrousel s'efface et la carte arrive. */
+.pc .uv-stage,.pc .uv-ui,.pc-head,.pc-step2{transition:opacity .35s var(--sn-ease),visibility 0s linear,transform .35s var(--sn-ease)}
 .pc .uv-giant{transition:opacity .45s var(--sn-ease)}
 .pc[data-step="2"] .uv-stage,.pc[data-step="2"] .uv-ui,.pc[data-step="2"] .pc-head--1,
-.pc[data-step="1"] .pc-step2,.pc[data-step="1"] .pc-hero{
+.pc[data-step="1"] .pc-step2{
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .25s var(--sn-ease),visibility 0s linear .25s,transform .25s var(--sn-ease);
 }
@@ -62,12 +67,22 @@
 .pc[data-step="2"] .pc-step2{transition-delay:.12s}
 .pc[data-step="2"] .uv-giant{opacity:0}
 
-/* ═══════════════════════ 2. CHOISIS TON SON-NOM ═══════════════════════ */
-/* Fond : degrade + grain du hero (classes .nb-hero-bg et .nb-grain de la landing) */
-.pc-hero{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-/* Grille comme le hero de la landing : bloc son-nom a gauche, vinyle de
-   l'univers choisi a droite, centres verticalement, marges de la landing.
-   Mobile : tout centre et empile, vinyle au-dessus. */
+/* ═══════════════════════ 2. CHOISIS TON PSEUDO ═══════════════════════
+   Visuel des ecrans de jeu : aplat de la couleur de l'univers (.uv-bg), texte
+   creme #FDDDB8, neutre brun #2D1002, tout en pilule sauf la carte (28 px).
+   Mobile (maquette 375 x 812) : barre du haut a 52 px, vinyle centre de
+   190 px a 104 px du haut, etape et titre au retrait du contenu de la carte
+   (32 px), carte creme jusqu'a 28 px du bas. Ordinateur : deux colonnes. */
+.pc[data-step="2"] .pc-top{color:var(--cream)}
+.pc[data-step="2"] .pc-logo.sn-logo-mask{width:46px;height:auto;color:var(--cream)}
+.pc[data-step="2"] .pc-back{
+  height:auto;gap:0;padding:7px 14px;color:var(--cream);background:transparent;
+  box-shadow:inset 0 0 0 1.5px var(--cream);font-size:13px;font-weight:600;line-height:1.2;
+}
+.pc[data-step="2"] .pc-back svg{display:none}
+.pc[data-step="2"] .pc-back:hover{background:var(--cream);color:var(--ink)}
+.pc[data-step="2"] .pc-back:focus-visible{outline:2px solid var(--cream)}
+
 .pc-step2{
   position:absolute;inset:0;z-index:4;overflow-y:auto;
   display:flex;align-items:center;
@@ -84,76 +99,89 @@
   width:min(70vh, 40vw, 620px);aspect-ratio:1;
 }
 .pc-deco .vy-spin{animation-duration:30s}
-.pc-deco .vy{--vy-hole:var(--neb-core)}
+/* Etiquette pochette grand format et bordure : .vy--grand (jeu.css) */
 .pc-step{margin:0 0 6px;font-family:var(--f-text);font-size:14px;color:rgba(255,255,255,.8)}
+.pc-s2 > .pc-step{font-size:13px;font-weight:600;line-height:16px;color:var(--cream)}
 .pc-s2 h1{
-  margin:0 0 16px;font-family:var(--f-display);font-weight:800;color:#fff;
-  font-size:clamp(30px,3.4vw,44px);line-height:.95;letter-spacing:-.03em;
+  margin:0 0 20px;font-family:var(--f-display);font-weight:600;color:var(--cream);
+  font-size:clamp(26px,2.6vw,40px);line-height:1.1;letter-spacing:0;white-space:nowrap;
 }
-@media (max-width:1099px){
-  .pc-step2{align-items:flex-start}
-  .pc-grid{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:20px}
-  .pc-deco{grid-column:1;grid-row:1;justify-self:center;width:min(46vw, 34vh, 280px)}
-  .pc-s2{grid-column:1;grid-row:2;justify-self:center}
-  .pc-s2 > .pc-step,.pc-s2 > h1{text-align:center}
-}
-/* Carte : creme tres clair (la creme de la landing eclaircie), contour fin,
-   sans ombre portee (regle du kit) */
+
+/* Carte creme, rayon 28 px (seule forme non pilule) */
 .pc-card{
-  --pc-bg:color-mix(in srgb, var(--cream) 30%, #fff);
-  --pc-muted:var(--sn-muted-ink);
-  --pc-line:rgba(45,16,2,.5);
+  --pc-bg:var(--cream);
+  --pc-muted:rgba(45,16,2,.72);         /* brun attenue sur creme (6,2:1) */
+  --pc-line:var(--ink);
   --pc-u:var(--accent);                 /* couleur de l'univers choisi (JS) */
-  width:100%;padding:22px 24px 18px;
-  background:var(--pc-bg);color:var(--ink);border-radius:var(--sn-r-card);
-  box-shadow:inset 0 0 0 1px rgba(45,16,2,.3);
+  width:100%;padding:16px;
+  background:var(--cream);color:var(--ink);border-radius:28px;box-shadow:none;
   font-family:var(--f-text);
 }
 
-/* Rappel de l'univers : teinte de l'univers + bordure marquee ; seul retour au carrousel */
+/* Ligne Univers : pilule, pastille ronde a la couleur de l'univers ; seul retour au carrousel */
 .pc-uchip{
-  display:flex;align-items:center;gap:12px;width:100%;padding:6px 14px 6px 6px;margin:0 0 16px;
+  display:flex;align-items:center;gap:12px;width:100%;height:58px;padding:0 20px 0 12px;margin:0 0 12px;
   border:none;border-radius:999px;cursor:pointer;text-align:left;
-  background:color-mix(in srgb, var(--pc-u) 13%, var(--pc-bg));color:var(--ink);
-  box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--pc-u) 60%, var(--ink));
+  background:rgba(45,16,2,.07);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);
   font-family:var(--f-text);transition:background-color .25s ease;
 }
-.pc-uchip:hover{background:color-mix(in srgb, var(--pc-u) 22%, var(--pc-bg))}
+.pc-uchip:hover{background:rgba(45,16,2,.12)}
 .pc-uchip:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.pc-uchip-vy{display:block;width:44px;height:44px;flex-shrink:0}
-.pc-uchip-vy .vy{--vy-hole:var(--pc-bg)}
+.pc-uchip-vy{display:block;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:var(--pc-u)}
 .pc-uchip-txt{flex:1;display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pc-uchip-txt small{font-size:12px;color:var(--pc-muted)}
-.pc-uchip-txt b{font-size:15px;font-weight:600}
-.pc-uchip-edit{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pc-uchip-txt b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-uchip-edit{font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
-.pc-note{margin:-4px 0 12px;padding:9px 12px;border-radius:14px;background:rgba(195,69,3,.12);font-size:13px;line-height:1.35}
+.pc-note{margin:0 0 12px;padding:9px 16px;border-radius:999px;background:rgba(45,16,2,.07);font-size:13px;line-height:1.35}
 .pc-note[hidden]{display:none}
 
-/* Champ son-nom */
-.pc-name-row{display:flex;gap:8px;align-items:center}
-.pc-name-row .sn-input{flex:1;min-width:0;height:50px;padding:0 18px;box-shadow:inset 0 0 0 1px var(--pc-line)}
-.pc-name-row .sn-input:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
-.pc-name-row .sn-input input{color:var(--ink);font-weight:500}
+/* Champ pseudo et "Au hasard" : pilules a bordure brune */
+.pc-name-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+/* Ligne d'etat sous le champ seulement : texte au retrait du texte saisi (20 px), compteur cale sur le bord droit du champ */
+.pc-name-row > .pc-meta{grid-column:1}
+.pc-name-row > .sn-rgpd{grid-column:1 / -1}
+.pc-name-row .sn-input{
+  flex:1;min-width:0;height:48px;padding:0 20px;background:transparent;
+  box-shadow:inset 0 0 0 1.5px var(--ink);
+}
+.pc-name-row .sn-input:focus-within{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.pc-name-row .sn-input input{color:var(--ink);font-size:17px;font-weight:500}
 .pc-name-row .sn-input input::placeholder{color:var(--pc-muted);font-weight:400}
-.pc-name-row .sn-btn{height:50px;flex-shrink:0;padding:0 18px;font-size:14px}
-.pc-card .sn-btn--ghost{color:var(--ink);box-shadow:inset 0 0 0 1px var(--pc-line)}
-.pc-card .sn-btn--ghost:hover{background:rgba(45,16,2,.06)}
-/* Ligne d'etat : indication ou erreur a gauche, compteur a droite (hauteur fixe) */
-.pc-meta{display:flex;justify-content:space-between;gap:12px;min-height:18px;margin:6px 4px 0;font-size:12.5px;line-height:18px;color:var(--pc-muted)}
+.pc-name-row .sn-input:has(input[aria-invalid="true"]){box-shadow:inset 0 0 0 2.5px var(--ink)}
+.pc-card .sn-btn--ghost{height:48px;flex-shrink:0;padding:0 18px;font-size:16px;color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pc-card .sn-btn--ghost:hover{background:rgba(45,16,2,.07)}
+.pc-card .sn-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Ligne d'etat : erreur a gauche, compteur a droite (hauteur fixe) */
+.pc-meta{display:flex;justify-content:space-between;gap:12px;min-height:18px;margin:6px 0 0;padding:0 0 0 20px;font-size:13px;line-height:18px;color:var(--pc-muted)}
 .pc-meta .is-error{color:var(--ink);font-weight:600}
-.pc-count{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc-count{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* Modes : meme hauteur, une ligne chacun */
-.pc-modes{margin:10px 0 0}
+/* Mention RGPD et case (rgpd.js) : case a bordure brune */
+.pc-card .sn-rgpd{margin:6px 0 0}
+.pc-card .sn-rgpd-note{font-size:13px;line-height:1.4;color:var(--pc-muted)}
+.pc-card .sn-rgpd-opt{font-size:15px;font-weight:600;gap:10px;min-height:32px}
+.pc-card .sn-rgpd-cb{
+  -webkit-appearance:none;appearance:none;display:grid;place-items:center;width:18px;height:18px;
+  border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--ink);background:transparent;
+}
+.pc-card .sn-rgpd-cb:checked{background:var(--ink)}
+.pc-card .sn-rgpd-cb:checked::after{
+  content:"";width:9px;height:5px;margin-top:-2px;border:solid var(--cream);border-width:0 0 2px 2px;transform:rotate(-45deg);
+}
+.pc-card .sn-rgpd-cb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Modes : trois pilules, l'option choisie en brun plein */
+.pc-modes{margin:4px 0 0}
 .pc-modes-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 8px}
-.pc-modes-head span{font-size:13px;font-weight:500;color:var(--pc-muted)}
-.pc-mode-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pc-mode-row .sn-btn{height:46px;padding:0 8px;font-size:14px;white-space:nowrap;color:var(--ink);box-shadow:inset 0 0 0 1px var(--pc-line)}
-.pc-mode-row .sn-btn:hover{background:rgba(45,16,2,.06)}
-.pc-mode-row .sn-btn[aria-checked="true"]{background:var(--accent);color:#fff;box-shadow:none}
+.pc-modes-head span{font-size:14px;font-weight:500;color:var(--pc-muted)}
+/* Deux modes : Solo et Entre proches (un peu plus large) */
+.pc-mode-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.pc-mode-row .sn-btn{height:44px;padding:0 16px;font-size:15px;white-space:nowrap;color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pc-mode-row .sn-btn:hover{background:rgba(45,16,2,.07)}
+.pc-mode-row .sn-btn[aria-checked="true"]{background:var(--ink);color:var(--cream);box-shadow:none}
 .pc-mode-row .sn-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-/* Description : une ligne reservee (phrases courtes, rien ne saute) */
+/* Description : une ligne (phrases courtes) */
 .pc-mode-help[hidden]{display:none}
 .pc-mode-help{margin:8px 2px 0;min-height:1.4em;font-size:13px;line-height:1.4;color:var(--pc-muted)}
 .pc-join{
@@ -162,225 +190,192 @@
   text-decoration:underline;text-underline-offset:3px;white-space:nowrap;
 }
 .pc-join[aria-hidden="true"]{visibility:hidden}
-.pc-join:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.pc-join:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:999px}
 
-/* Bouton principal : orange fonce plein comme le mode choisi, animation des
-   boutons de la landing (leger soulevement au survol, appui au clic) */
+/* Bouton principal : brun plein, texte creme ; libelle selon le mode (JS) */
 .pc-play{margin-top:14px}
-.pc-card .pc-play:not(:disabled):hover{background:var(--accent);transform:translateY(-2px)}
+.pc-card .pc-play{height:52px;padding:0 24px;background:var(--ink);color:var(--cream);font-size:17px;font-weight:700}
+.pc-card .pc-play:not(:disabled):hover{background:var(--ink);transform:translateY(-2px)}
 .pc-card .pc-play:not(:disabled):active{transform:translateY(0) scale(.98)}
-/* Desactive : lisible (brun sur creme grisee, AA), sans opacite */
-.pc-card .pc-play:disabled{opacity:1;background:color-mix(in srgb, var(--ink) 12%, var(--pc-bg));color:rgba(45,16,2,.78)}
-.pc-play-help{margin:6px 0 0;min-height:18px;font-size:12.5px;line-height:18px;text-align:center;color:var(--pc-muted)}
-.pc-play:not(:disabled) + .pc-play-help{visibility:hidden}
+/* Desactive : brun sur creme brunie (les deux couleurs seulement), sans opacite */
+.pc-card .pc-play:disabled{opacity:1;background:color-mix(in srgb, var(--ink) 14%, var(--cream));color:rgba(45,16,2,.75)}
+.pc-play-help{margin:6px 0 0;min-height:18px;font-size:13px;line-height:18px;text-align:center;color:var(--pc-muted)}
+.pc-play:not(:disabled) + .pc-play-help{display:none}
 
 /* Lien d'invitation : univers et mode fixes par la salle */
 .pc-invite .pc-modes,.pc-proches .pc-modes{display:none}
 /* Invitation : joueurs deja dans la salle, en pastilles compactes */
 .pc-guests{margin:0 0 14px}
 .pc-guests-k{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--pc-muted)}
-.pc-guests ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
-.pc-guests li{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:4px 12px 4px 4px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--pc-line)}
-.pc-guests .sn-avatar{width:28px;height:28px;font-size:12px}
+.pc-guests ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.pc-guests li{display:flex;align-items:center;height:40px;padding:0 20px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink)}
 .pc-guests b{font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-invite .pc-uchip{cursor:default}
 .pc-invite .pc-uchip-edit{display:none}
 
-/* ── Mobile ── */
+/* ── Mobile et tablette : une colonne, vinyle centre au-dessus ── */
+@media (max-width:1099px){
+  .pc[data-step="2"] .pc-top{padding:52px 24px 0}
+  .pc-step2{display:flex;flex-direction:column;align-items:stretch;padding:104px 16px 28px}
+  .pc-grid{flex:1 0 auto;margin:0;display:flex;flex-direction:column;align-items:stretch}
+  /* 190 px (812 px de haut) ; plus petit sur les ecrans bas */
+  .pc-deco{align-self:center;width:clamp(120px, calc(100dvh - 622px), 190px);flex:none}
+  .pc-s2{flex:1 0 auto;display:flex;flex-direction:column;max-width:560px;width:100%;align-self:center}
+  .pc-s2 > .pc-step{margin:24px 16px 0;text-align:left}
+  .pc-s2 > h1{margin:4px 16px 22px;text-align:left;font-size:26px}
+  .pc-card{margin-top:auto}
+}
 @media (max-width:767px){
   .pc-top{padding:14px 16px}
   .pc-head{left:16px;top:66px}
   .uv--jeu .uv-tabs{left:0}
-  .pc-step2{padding:68px 16px 16px}
-  .pc-s2 h1{font-size:30px;margin-bottom:14px}
-  .pc-card{padding:18px 16px 14px}
-  .pc-name-row .sn-btn{padding:0 14px}
+}
+@media (max-width:359px){
+  .pc-s2 > h1{white-space:normal}
+  .pc-mode-row .sn-btn{padding:0 10px;font-size:14px}
+}
+/* Ordinateur : meme barre du haut, aux marges de la landing */
+@media (min-width:1100px){
+  .pc[data-step="2"] .pc-top{padding:32px var(--neb-margin) 0}
+  .pc[data-step="2"] .pc-logo.sn-logo-mask{width:56px}
 }
 @media (prefers-reduced-motion:reduce){
-  .pc .uv-stage,.pc .uv-ui,.pc-head,.pc-step2,.pc-hero,.pc .uv-giant,.pc-back,.pc-uchip{transition-duration:0s !important;transition-delay:0s !important}
+  .pc .uv-stage,.pc .uv-ui,.pc-head,.pc-step2,.pc .uv-giant,.pc-back,.pc-uchip{transition-duration:0s !important;transition-delay:0s !important}
   .pc[data-step="1"] .pc-step2{transform:none}
   .pc-card .pc-play:not(:disabled):hover{transform:none}
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   RESULTATS (#s-res, ecran-resultats.js)
-   Fond : degrade du hero (sans respiration) et grand logo en filigrane
-   (.nb-giant). Devant : podium qui monte (3e, 2e, puis 1er), puis le reste
-   du classement ; meilleurs scores a droite des 1100 px.
-   Minutage : variables --d (delai) posees par ecran-resultats.js.
+   FIN DE PARTIE (#s-res, ecran-resultats.js)
+   Fond : aplat de l'univers de la partie (--rs-ubg, pose sur html par
+   ecran-resultats.js ; orange Sonara s'il n'est pas connu), texte creme,
+   brun seulement sur les pilules creme. En-tete comme #s-lobby (jeu.css).
+   Solo : score en grand, trouves et "Bien joue !" en bloc serre.
+   Entre proches : classement de tous les joueurs. Puis les boutons, puis
+   les meilleurs scores (a droite sur ordinateur). La page defile.
    ═══════════════════════════════════════════════════════════════ */
-/* #s-res : annule aussi l'ancien padding de sonara.css (#s-res{padding:0 20px 60px}) */
-#s-res.page.rs{padding:0}
-.page.rs{padding:0;align-items:stretch;background:var(--sn-ink);color:#fff;font-family:var(--f-text);overflow:hidden}
-.rs-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.rs-bg .nb-hero-bg{animation:none}            /* degrade fixe, sans halos animes */
-
-/* Filigrane : le grand logo du hero (.nb-giant, landing.css), meme opacite,
-   dans une bande pleine largeur en bas de la page, sous tout le contenu :
-   la bande remplit l'espace restant et rogne le logo par le bas */
-.rs-band{
-  --neb-margin:4vw;--pw:0px;--pt:0px;--logo-w:92vw;
-  position:relative;overflow:hidden;pointer-events:none;
-  width:100vw;flex:1 0 auto;min-height:clamp(120px, 16vw, 260px);
-}
-.rs-band .nb-giant{display:block;animation:rs-giant .6s var(--sn-ease) both}
-@keyframes rs-giant{from{opacity:0}}
-
-/* Contenu : une colonne (meme ordre) sous 1100 px, deux colonnes au-dessus */
+#s-res.page.rs{padding:0;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  background:var(--rs-ubg,var(--accent));color:var(--cream);font-family:var(--f-text)}
 .rs-main{
-  position:relative;z-index:2;width:100%;max-width:1240px;margin:0 auto;
-  display:flex;flex-direction:column;align-items:center;gap:22px;
-  padding:28px var(--neb-margin) 0;min-height:100vh;justify-content:flex-start;
+  position:relative;z-index:1;width:100%;max-width:560px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:stretch;gap:32px;
+  padding:20px 24px 48px;
 }
-.rs-col{width:100%;display:flex;flex-direction:column;align-items:center;gap:22px}
-.rs-side{width:100%;max-width:480px}
-/* Meilleurs scores : meme verre depoli que les marches 2 et 3 */
-#s-res .glb-top{
-  width:100%;max-width:none;padding:18px 18px 12px;border-radius:24px;
-  background:rgba(17,17,17,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-}
-#s-res .glb-top:empty{display:none}
-@media (min-width:1100px){
-  /* Ordinateur : une seule colonne centree, comme sur iPhone ; meilleurs scores dessous */
-  .rs-main{
-    display:grid;grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"top" "col" "side" "band";grid-template-rows:auto auto auto 1fr;
-    justify-items:center;align-items:start;row-gap:24px;
-  }
-  .rs-band{grid-area:band;justify-self:center;align-self:stretch}
-  .rs-top{grid-area:top}
-  .rs-col{grid-area:col;max-width:720px}
-  .rs-side{grid-area:side;max-width:480px}
-}
-.rs-top{display:flex;justify-content:center}
-.rs-top img{display:block;height:28px}
-.rs-head{text-align:center}
-.rs-head .pc-step{margin:0 0 6px}
+.rs-col,.rs-side{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+/* Libelles : univers de la partie, "Classement", "Meilleurs scores" */
+.rs-k{margin:0;font-size:14px;font-weight:600;line-height:1.3;color:var(--cream)}
 .rs-head h1{
-  margin:0;font-family:var(--f-display);font-weight:800;color:#fff;
-  font-size:clamp(30px,3.4vw,48px);line-height:.95;letter-spacing:-.03em;
-}
-/* Message et badges : sous la carte du score ou le podium */
-.rs-after{display:flex;flex-direction:column;align-items:center;gap:10px;animation:rs-fade .5s var(--sn-ease) var(--d,0ms) both}
-.rs-msg{
-  display:inline-block;margin:0;padding:7px 16px;border-radius:999px;
-  font-size:15px;line-height:1.4;color:#fff;
-  background:rgba(17,17,17,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-}
-.rs-msg:empty{display:none}
-#s-res .rs-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;max-width:none;width:auto}
-#s-res .rs-badges .bdg{
-  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;color:#fff;
-  background:rgba(17,17,17,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:none;
+  margin:4px 0 0;font-family:var(--f-display);font-weight:600;font-size:32px;line-height:1.1;
+  letter-spacing:0;color:var(--cream);text-align:left;
 }
 
-/* Podium : ordre visuel 2e, 1er, 3e ; ordre du DOM 1, 2, 3 */
-.rs-podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;width:100%;max-width:640px;margin:0;padding:0;list-style:none}
-.rs-podium[hidden]{display:none}
-.rs-step{
-  flex:1 1 0;min-width:0;max-width:200px;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;
-  padding:16px 10px 18px;border-radius:24px 24px 18px 18px;text-align:center;
-  background:rgba(17,17,17,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;
-  animation:rs-rise .6s var(--sn-ease) var(--d,0ms) both;
-}
-.rs-step--1{order:2;min-height:270px;background:var(--cream);color:var(--ink);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.rs-step--2{order:1;min-height:226px}
-.rs-step--3{order:3;min-height:196px}
-/* Place sur le podium (le 1er au centre) ; la hauteur suit le rang : egalite = meme marche */
-.rs-slot--1{order:2}.rs-slot--2{order:1}.rs-slot--3{order:3}
-.rs-rank{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:.9}
-.rs-step .sn-avatar{width:48px;height:48px;font-size:20px}
-.rs-step--1 .sn-avatar{width:58px;height:58px;font-size:24px;animation:rs-ring .35s var(--sn-ease) var(--d-end,0ms) both}
-/* Nom jamais tronque : jusqu'a 2 lignes ; "(toi)" sur sa propre ligne */
-.rs-name{max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.2;font-weight:600}
-.rs-me{margin-top:-6px;font-size:12px;line-height:1.2;font-weight:500;opacity:.85}
-.rs-score{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1}
-.rs-score small{font-family:var(--f-text);font-size:12px;font-weight:500;opacity:.8}
-/* Arrivee du 1er : leger pop du score + anneau orange, rien d'autre */
-.rs-step--1 .rs-score{animation:sn-pop var(--sn-dur-base) var(--sn-ease) var(--d-end,0ms) both}
-@keyframes rs-rise{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
-@keyframes rs-ring{from{box-shadow:0 0 0 0 var(--accent)}to{box-shadow:0 0 0 2px var(--accent)}}
-
-/* Solo : score en grand */
-.rs-solo{
-  text-align:center;padding:26px 40px 24px;border-radius:24px;
-  background:rgba(17,17,17,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  animation:rs-rise .6s var(--sn-ease) var(--d,0ms) both;
-}
+/* ── Solo : score centre, "pts" a droite hors du centrage ── */
+.rs-solo{margin-top:28px;text-align:center}
 .rs-solo[hidden]{display:none}
-.rs-solo-score{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(88px,12vw,160px);line-height:.85;letter-spacing:-.04em;color:var(--cream)}
-.rs-solo-pts{display:block;margin-top:6px;font-size:16px;font-weight:600}
-.rs-solo-found{margin:12px 0 0;font-size:15px;color:rgba(255,255,255,.88)}
+.rs-solo-n{position:relative;display:inline-block;margin:0;line-height:1}
+.rs-solo-score{display:block;font-family:var(--f-display);font-weight:600;font-size:clamp(76px, 28vw, 104px);line-height:1;letter-spacing:0;color:var(--cream)}
+.rs-solo-pts{position:absolute;left:calc(100% + 8px);bottom:12px;font-family:var(--f-display);font-size:24px;font-weight:400;line-height:1;white-space:nowrap}
+/* Bloc serre : 4 px au plus sous le score, 10 px au plus avant le message */
+.rs-solo-found{margin:4px 0 0;font-size:15px;font-weight:500;line-height:1.25;color:var(--cream)}
+.rs-after{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px;text-align:center}
+.rs-after:not(:has(.rs-msg:not(:empty))):not(:has(.bdg)){display:none}
+.rs-msg{margin:0;font-size:18px;font-weight:700;line-height:1.25;color:var(--cream)}
+.rs-msg:empty{display:none}
+#s-res .rs-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0}
+#s-res .rs-badges:empty{display:none}
+#s-res .rs-badges .bdg{
+  padding:5px 12px;border:none;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--cream);
+  font-size:13px;font-weight:600;line-height:1.2;color:var(--cream);
+}
+#s-res .rs-podium,#s-res .rs-podium[hidden]{display:none}
+/* Entre proches : badges sous le titre, au-dessus du classement */
+.rs-col:has(.rs-group:not([hidden])) .rs-after{align-items:flex-start;margin-top:20px;text-align:left}
 
-/* Reste du classement (4e et suivants) : lignes joueurs du kit, en fondu */
-.rs-rest{width:100%;max-width:480px;margin:0;padding:0;list-style:none;animation:rs-fade .5s var(--sn-ease) var(--d,0ms) both}
-.rs-rest:empty{display:none}
-.rs-rest .sn-player-row{background:rgba(17,17,17,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.rs-rest .sn-player-row__rank{color:rgba(255,255,255,.75)}
-.rs-rest .sn-player-row__pts{color:rgba(255,255,255,.85)}
+/* ── Entre proches : classement, une pilule par joueur ── */
+.rs-group{margin-top:24px}
+.rs-group[hidden]{display:none}
+.rs-rows{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.rs-row{
+  display:flex;flex:none;align-items:center;gap:14px;height:46px;padding:0 22px;border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--cream);color:var(--cream);
+  animation:rs-fade .2s ease-out both;
+}
+.rs-row--top{height:54px}
+.rs-row.is-me{background:var(--cream);color:var(--ink);box-shadow:none}
+.rs-row-rk{flex:none;min-width:12px;font-size:14px;font-weight:500;opacity:.7;font-variant-numeric:tabular-nums}
+.rs-row-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
+.rs-row .rs-host{flex:none;font-family:var(--f-display);font-style:italic;font-weight:300;font-size:13px;opacity:.8}
+.rs-row .rs-host[hidden]{display:none}
+.rs-row-sc{flex:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 @keyframes rs-fade{from{opacity:0}to{opacity:1}}
 
-/* Boutons : Rejouer en pilule creme (action principale), Changer d'univers
-   en pilule ghost de meme largeur, cote a cote sur ordinateur ; Partager en
-   lien discret dessous */
-.rs-btns{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:460px;
-  animation:rs-fade .5s var(--sn-ease) var(--d,0ms) both;
+/* ── Boutons : Rejouer (creme plein) et Changer d'univers, puis Partager ── */
+.rs-btns{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.rs-btn-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rs-btn,.rs-share{
+  display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 12px;border:none;border-radius:999px;cursor:pointer;
+  background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--cream);
+  font-family:var(--f-text);font-size:15px;font-weight:600;white-space:nowrap;
+  transition:background-color .2s ease;
 }
-.rs-btns .sn-btn{width:100%;background:var(--cream);color:var(--ink)}
-.rs-btns .sn-btn:hover{background:var(--sn-white);color:var(--ink)}
-.rs-btns .sn-btn--ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
-.rs-btns .sn-btn--ghost:hover{background:rgba(255,255,255,.12);color:#fff}
-.rs-btns .sn-btn:focus-visible{outline:2px solid #fff}
-.rs-share{
-  grid-column:1 / -1;justify-self:center;margin-top:2px;padding:4px 6px;border:none;background:none;cursor:pointer;
-  font-family:var(--f-text);font-size:14px;font-weight:500;color:#fff;
-  text-decoration:underline;text-underline-offset:4px;
+.rs-btn--full{background:var(--cream);color:var(--ink);box-shadow:none;font-weight:700}
+.rs-share{height:46px;font-size:15px}
+@media (hover:hover){
+  .rs-btn:not(.rs-btn--full):hover,.rs-share:hover{background:rgba(253,221,184,.12)}
 }
-.rs-share:hover{text-decoration-thickness:2px}
-.rs-share[hidden],.rs-btns .sn-btn[hidden]{display:none}
-/* En groupe : message des invites a la place des boutons de l'hote */
-/* Texte simple et petit vinyle qui tourne, comme l'attente dans la salle (jeu.css, .jg-wait) */
-.rs-wait{grid-column:1 / -1;justify-self:center;justify-content:center;margin:0;padding:8px 20px 8px 10px;border-radius:999px;background:rgba(45,16,2,.62)}
-/* Creme sur brun translucide : contraste AA quel que soit le degrade derriere */
-.rs-wait p{font-size:16px;line-height:1.35;text-align:left;color:var(--cream)}
-.rs-wait .jg-wait-vy{width:48px;height:48px}
+.rs-btn:focus-visible,.rs-share:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.rs-btn[hidden],.rs-share[hidden]{display:none}
+/* Invite : a la place des deux boutons, pilule d'attente non cliquable */
+.rs-wait{
+  grid-column:1 / -1;display:flex;align-items:center;justify-content:center;height:52px;margin:0;padding:0 22px;
+  border-radius:999px;background:none;box-shadow:inset 0 0 0 1.5px var(--cream);
+}
+.rs-wait p{margin:0;font-size:15px;font-weight:600;line-height:1.2;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rs-wait[hidden]{display:none}
-.rs-share:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+/* Quitter (entre proches) : en haut a droite, .jg-quit (jeu.css) */
+#s-res .jg-quit[hidden]{display:none}
 
-/* Meilleurs scores de l'univers (submitScore) */
-#s-res .glb-top .fig-section-lbl{margin:0 0 10px;font-size:12px;color:#fff;letter-spacing:0}
-#s-res .glb-row{border-radius:999px;padding-left:16px;padding-right:16px;background:rgba(255,255,255,.08);color:#fff}
-#s-res .glb-row.me{background:var(--cream);color:var(--ink)}
-/* Rechargement de la liste : fondu discret des lignes */
-#s-res .glb-top.is-refresh .glb-row{animation:rs-fade .5s var(--sn-ease) both}
-
-/* Mobile : colonne unique, podium au centre, classement dessous */
-@media (max-width:767px){
-  .rs-band{--logo-w:96vw;--neb-margin:2vw}
-  .rs-btns{grid-template-columns:1fr;max-width:320px}
-  .rs-main{padding:20px 16px 0;gap:18px;justify-content:flex-start}
-  .rs-podium{gap:8px}
-  .rs-step{padding:12px 6px 14px;border-radius:20px 20px 14px 14px}
-  .rs-step--1{min-height:232px}
-  .rs-step--2{min-height:200px}
-  .rs-step--3{min-height:176px}
-  .rs-rank{font-size:34px}
-  .rs-step .sn-avatar{width:40px;height:40px;font-size:17px}
-  .rs-step--1 .sn-avatar{width:48px;height:48px;font-size:20px}
-  .rs-name{font-size:12.5px}
-  .rs-me{font-size:11.5px}
-  .rs-score{font-size:19px}
+/* ── Meilleurs scores : libelle et "Supprimer mes scores" sur une ligne ── */
+.rs-top-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px}
+.rs-side:has(#glb-top:empty) .rs-top-head .rs-k{visibility:hidden}
+#s-res .glb-top{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;max-width:none}
+#s-res .glb-top:empty{display:none}
+#s-res .glb-row{
+  display:flex;flex:none;align-items:center;gap:14px;height:44px;margin:0;padding:0 22px;border-radius:999px;
+  background:transparent;box-shadow:inset 0 0 0 1px var(--cream);color:var(--cream);font-family:var(--f-text);font-size:15px;
 }
-/* Sans animation : tout s'affiche directement */
+#s-res .glb-row.me{background:var(--cream);color:var(--ink);box-shadow:none}
+#s-res .glb-rk{flex:none;min-width:16px;font-size:14px;opacity:.7;font-variant-numeric:tabular-nums}
+#s-res .glb-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#s-res .glb-sc{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+/* Rechargement de la liste : fondu discret des lignes */
+#s-res .glb-top.is-refresh .glb-row{animation:rs-fade .2s ease-out both}
+.rs-rgpd-note{margin:10px 0 0;font-size:12px;line-height:1.4;opacity:.8;color:var(--cream)}
+.rs-rgpd-note[hidden]{display:none}
+
+/* ── Ordinateur : deux colonnes de 440 px, ecart 80 px, centrees ── */
+@media (min-width:1100px){
+  .rs-main{
+    max-width:none;display:grid;grid-template-columns:440px 440px;justify-content:center;column-gap:80px;align-items:start;
+    padding:24px var(--neb-margin) 48px;
+  }
+  .rs-head h1{font-size:44px}
+  .rs-solo-score{font-size:156px}
+  .rs-solo-pts{font-size:30px;bottom:18px}
+  .rs-solo-found{font-size:17px}
+  .rs-msg{font-size:21px}
+  .rs-btn{height:56px;font-size:16px}
+  .rs-wait{height:56px}
+  .rs-share{height:50px}
+  #s-res .glb-row{height:48px}
+  /* Groupe nombreux : le classement defile dans sa colonne */
+  .rs-rows{max-height:calc(100vh - 410px);max-height:calc(100dvh - 410px);overflow-y:auto;overscroll-behavior:contain}
+}
+@media (max-width:359px){
+  .rs-btn{font-size:14px;padding:0 8px}
+}
 @media (prefers-reduced-motion:reduce){
-  #s-res .glb-top.is-refresh .glb-row,.rs-band .nb-giant,.rs-step,.rs-step--1 .sn-avatar,.rs-step--1 .rs-score,.rs-solo,.rs-rest,.rs-btns,.rs-after{animation:none}
-  .rs-step--1 .sn-avatar{box-shadow:0 0 0 2px var(--accent)}
+  .rs-row,#s-res .glb-top.is-refresh .glb-row{animation:none}
 }
 
 /* ── Donnees personnelles (rgpd.js) ──
@@ -395,10 +390,7 @@
 .sn-rgpd-cb{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
 .sn-rgpd-cb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-.rs-rgpd-note{margin:10px 0 0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.75)}
-.rs-rgpd-note[hidden]{display:none}
 .sn-erase{font-family:var(--f-text)}
-.rs-erase{margin-top:12px}
 .sn-erase-btn{padding:4px 0;border:none;background:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;
   color:inherit;text-decoration:underline;text-underline-offset:4px}
 .sn-erase-btn:hover{text-decoration-thickness:2px}
@@ -407,13 +399,13 @@
 .sn-erase-row{display:flex;flex-wrap:wrap;gap:8px}
 .sn-erase-row button{height:38px;padding:0 18px;border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600}
 .sn-erase-msg{margin:6px 0 0;min-height:1.2em;font-size:13px;line-height:1.4}
-.rs-erase{color:#fff}
-/* Sous « Quitter la salle », centre comme les autres liens */
-.rs-btns .rs-erase{grid-column:1 / -1;justify-self:center;margin-top:0;text-align:center}
-.rs-btns .sn-erase-btn{padding:4px 6px;font-size:14px;text-underline-offset:4px}
-.rs-btns .sn-erase-row{justify-content:center}
-.rs-erase .sn-erase-yes{background:var(--cream);color:var(--ink)}
-.rs-erase .sn-erase-yes:hover{background:var(--sn-white)}
-.rs-erase .sn-erase-no{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
-.rs-erase .sn-erase-no:hover{background:rgba(255,255,255,.12)}
 .sn-erase button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* Fin de partie : "Supprimer mes scores" a droite de "Meilleurs scores" ;
+   la confirmation s'ouvre sur toute la largeur */
+.rs-erase{color:var(--cream);text-align:right}
+.rs-erase .sn-erase-btn{font-size:12px}
+.rs-erase .sn-erase-msg:empty{display:none}
+.rs-erase:has(.sn-erase-ask:not([hidden])),.rs-erase:has(.sn-erase-msg:not(:empty)){flex-basis:100%;text-align:left}
+.rs-erase .sn-erase-yes{background:var(--cream);color:var(--ink)}
+.rs-erase .sn-erase-no{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--cream)}
+.rs-erase .sn-erase-no:hover{background:rgba(253,221,184,.12)}

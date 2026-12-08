@@ -3,8 +3,9 @@
    compte a rebours, manche, revelation (#s-game)
    D'apres les maquettes de la landing : "Salle de jeu" (section 02),
    "Qui chante ?" (hero et section 04), revelation (section 05).
-   Fond : aplat sombre des maquettes + grain (.nb-grain de la landing),
-   aucun degrade anime. Comportement d'affichage : ecran-jeu.js.
+   Chargement, salle d'attente et jeu : aplat de la couleur de l'univers,
+   texte creme, neutre brun, tout en pilule, sans degrade ni grain (sections
+   en fin de fichier). Comportement d'affichage : ecran-jeu.js.
    Charge apres sonara.css, landing.css, univers.css et ecrans.css.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -52,13 +53,9 @@
 @keyframes jg-rv-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.jg .rvsc.on > .jg-panel{animation:none}}
 
-/* Compte a rebours et pause entre deux manches : fond du hero plein ecran,
-   vinyle de l'univers (etiquette Sonara) qui prend de la vitesse, anneau
-   creme qui se remplit pendant la duree (aucun chiffre). Animations : ecran-jeu.js */
-.jg-cd-bg{position:fixed;inset:0;z-index:0;opacity:0;pointer-events:none;transition:opacity .5s ease}
-.jg-cd-bg .nb-hero-bg{animation:none}
-.jg:has(#cds.on) .jg-cd-bg,.jg:has(#brksc.on) .jg-cd-bg{opacity:1;transition-duration:.3s}
-#s-load .jg-cd-bg{opacity:1;transition:none}
+/* Compte a rebours et pause entre deux manches : meme vinyle que la manche,
+   a la meme place (--jg-vy, voir "UN SEUL VINYLE"), anneau creme qui se
+   remplit pendant la duree (aucun chiffre). Animations : ecran-jeu.js */
 #s-load .jg-cd{display:flex}
 .jg-cd{flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 0 16px}
 .jg-cd-th{margin:0 0 8px;font-size:15px;font-weight:500;color:rgba(255,255,255,.88)}
@@ -75,11 +72,6 @@
 /* ── Grille commune manche / revelation : une colonne (mobile), deux des 1100 px ── */
 .jg-grid{grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;width:100%;max-width:560px;margin:0 auto}
 .jg-media{position:relative;display:flex;justify-content:center}
-/* Halo statique de la couleur de l'univers, derriere la pochette (manche) */
-.qsc .jg-media::before,.rvsc .jg-media::before,.jg-lobby-main::before{
-  content:"";position:absolute;inset:-18%;z-index:-1;pointer-events:none;
-  background:radial-gradient(closest-side, color-mix(in srgb, var(--jg-u,var(--accent)) 15%, transparent), transparent);
-}
 .jg-media > *{position:relative}
 .jg-panel{display:flex;flex-direction:column;gap:14px;min-width:0}
 .jg-grid{isolation:isolate}
@@ -90,7 +82,7 @@
   border-radius:16px;overflow:hidden;background:var(--jg-surface);
 }
 .jg-cover img{display:block;width:100%;height:100%;object-fit:cover}
-.jg .sn-cover.is-blurred img{filter:blur(22px) saturate(1.1);transform:scale(1.12)}
+.jg .sn-cover.is-blurred > img{filter:blur(22px) saturate(1.1);transform:scale(1.12)}
 .jg-cover--reveal .remoji{display:none}
 .jg-cover--reveal{display:grid;place-items:center}
 /* Vinyle de l'univers : pose directement sur l'ecran (et le halo), sans cadre */
@@ -103,7 +95,7 @@
 .jg-cover--reveal .vy--spin .vy-spin{animation-duration:12s}
 /* Pendant la manche : le meme vinyle que la revelation, a la place de la pochette */
 .jg-cover--vy{display:grid;place-items:center;background:transparent;overflow:visible}
-.jg-cover--vy img{display:none}
+.jg-cover--vy > img{display:none}   /* pochette carree remplacee ; l'etiquette du vinyle garde la sienne */
 .jg-cover--vy .vy{width:92%;--vy-hole:var(--jg-bg)}
 .jg-cover--vy .vy--spin .vy-spin{animation-duration:12s}
 /* Etiquette neutre de la manche et de la revelation : nom de l'univers seul,
@@ -115,28 +107,13 @@
 /* Revelation : de floute a net (0,9 s, courbe de la landing) */
 .jg-cover--reveal img{animation:sn-reveal .9s cubic-bezier(.65,0,.35,1) both}
 
-/* Ligne du haut de la manche : ecoute, multiplicateur, compte rond */
-.jg-row{display:flex;align-items:center;gap:12px}
+/* Etat de l'extrait (chargement, son bloque) */
 .jg-listen{flex:1;display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;color:var(--jg-muted)}
-.jg-bars{display:inline-flex;align-items:flex-end;gap:3px;height:20px;flex-shrink:0}
-.jg-bars .eqb{display:block;width:4px;border-radius:1px;background:var(--accent);transform-origin:bottom;animation:nb-bars 1s ease-in-out infinite}
-.jg-bars .eqb:nth-child(1){height:40%}
-.jg-bars .eqb:nth-child(2){height:100%;animation-delay:-.3s}
-.jg-bars .eqb:nth-child(3){height:65%;animation-delay:-.6s}
-.jg-bars .eqb.off{animation:none;transform:scaleY(.3);opacity:.5}
 .jg-ald{display:none}
 .jg-ald.on{display:inline}
 .jg .astatus{color:var(--jg-muted)}
-.jg-mult{
-  display:none;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;
-  border-radius:50%;background:var(--accent);color:#fff;font-family:var(--f-text);font-size:15px;font-weight:700;
-}
+.jg-mult{display:none}
 .jg-mult.is-on{display:inline-flex}
-.jg-ring{position:relative;width:56px;height:56px;flex-shrink:0}
-.jg-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.jg-ring-track{fill:none;stroke:rgba(255,255,255,.14);stroke-width:6}
-.jg-ring-val{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
-.jg-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 
 .jg-q{font-size:clamp(30px,3.4vw,44px);line-height:.95}
 /* Barre 0:00 / 0:30 (comme le telephone du hero) */
@@ -194,29 +171,10 @@
 .jg-chat .is-close{color:var(--cream);opacity:.8}
 .jg .wmsg{display:none;margin:0;padding:10px 16px;border-radius:999px;background:var(--jg-surface);box-shadow:inset 0 0 0 1px var(--jg-line);font-size:14px;color:var(--cream);text-align:center}
 
-/* Scores en direct / classement : lignes compactes, joueur courant en creme */
-.jg-live,.jg-rank{display:flex;flex-direction:column;gap:6px}
+/* Scores en direct et classement : voir "ENTRE PROCHES" en fin de fichier */
+.jg-live,.jg-rank{display:flex;flex-direction:column;gap:8px}
 .jg-live:empty,.jg-rank:empty{display:none}
 .jg:not(.jg-multi) .jg-rank{display:none}
-.lrrow,.rnkr{
-  display:grid;grid-template-columns:20px 30px minmax(0,1fr) auto auto;align-items:center;gap:10px;
-  padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);
-  font-size:14px;color:#fff;will-change:transform;
-}
-.rnkr{grid-template-columns:20px 30px minmax(0,1fr) auto}
-.lrrow.me,.rnkr.me{background:var(--cream);color:var(--ink)}
-.lrpos,.rpos{font-variant-numeric:tabular-nums;opacity:.7}
-.lrav,.rav{
-  display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
-  background:var(--cream);color:var(--ink);font-family:var(--f-display);font-weight:800;font-size:13px;
-}
-.lrrow.me .lrav,.rnkr.me .rav{background:var(--accent);color:#fff}
-.lrnm,.rnm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Revelation entre proches : temps de reponse et points de la manche sous le son-nom */
-.rnm .rtm{display:block;margin-top:1px;font-size:12px;font-weight:500;opacity:.75;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
-.lrans{width:8px;height:8px;border-radius:50%;background:transparent}
-.lrrow.ans .lrans{background:var(--accent)}
-.lrsc,.rsc{font-weight:700;font-variant-numeric:tabular-nums}
 
 /* ── Revelation ── */
 .jg-rv-k{margin:0;font-size:13px;color:var(--jg-muted)}
@@ -236,63 +194,10 @@
 .jg-next .jg-bar-fill{background:var(--cream)}
 .jg-hist{display:none !important}   /* historique des morceaux : hors maquette, non affiche */
 
-/* ── Salle d'attente ── */
-.jg-lobby-grid{
-  position:relative;z-index:1;flex:1;width:100%;max-width:560px;margin:0 auto;
-  display:flex;flex-direction:column;gap:28px;padding:8px var(--neb-margin) 40px;
-}
-.jg-lobby-main{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-.jg-lobby-tags{display:flex;flex-wrap:wrap;gap:8px}
-.jg-badge-live{
-  padding:6px 12px;border-radius:999px;background:var(--accent);color:var(--cream);
-  font-size:12px;font-weight:600;
-}
-.jg-univ{
-  display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;
-  background:var(--jg-u,var(--accent));color:#fff;font-size:12px;font-weight:600;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);
-}
-.jg-univ:empty{display:none}
-.jg-lobby .jg-k{margin:6px 0 0}
-.jg-code{
-  margin:0 0 14px;font-family:var(--f-text);font-weight:700;font-size:clamp(64px,10vw,120px);line-height:1.05;
-  letter-spacing:normal;color:var(--cream);font-variant-numeric:tabular-nums;
-}
-.jg-code-btns{display:flex;flex-wrap:wrap;gap:10px}
-.jg-code-btns .sn-btn{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
-/* Survol seulement a la souris : sur telephone, le bouton touche ne reste pas blanc */
-@media (hover:hover){.jg-code-btns .sn-btn:hover{background:#fff;color:var(--ink)}}
-.jg-lobby-act{width:100%;margin-top:8px}
-.jg-hint{margin:10px 0 0;font-size:13px;color:var(--jg-muted)}
-#btn-start-multi:not(:disabled) + .jg-hint{display:none}
-/* Hote seul dans la salle : "Inviter" est le bouton principal */
-.jg-lobby.jg-alone .jg-code-btns{width:100%}
-.jg-lobby.jg-alone #jg-invite{order:-1;flex:1 1 100%;background:var(--accent);color:#fff;box-shadow:none}
-@media (hover:hover){.jg-lobby.jg-alone #jg-invite:hover{background:var(--sn-accent-press)}}
-.jg-lobby.jg-alone #btn-start-multi{display:none}
-/* Hote seul : ou apparaitront les invites */
-.jg-empty{display:none;margin:10px 0 0;font-size:13px;color:var(--jg-muted)}
-.jg-lobby.jg-alone .jg-empty{display:block}
-/* Invite : vinyle Sonara qui tourne lentement (fixe en mouvement reduit, landing.css) */
-.jg-wait{display:flex;align-items:center;gap:16px}
-.jg-wait-vy{flex:none;width:64px;height:64px}
-.jg-wait-vy .vy{width:100%;height:100%}
-.jg-wait-vy .vy--spin .vy-spin{animation-duration:12s}
-.jg-wait-vy .jg-vy-logo{width:58%}
-.jg-wait p{margin:0;font-size:17px;font-weight:600;color:var(--cream)}
+/* Salle d'attente : voir "SALLE D'ATTENTE" en fin de fichier */
 /* Son bloque par le navigateur : bouton dans la manche */
 .jg-unmute[hidden]{display:none}
 .jg-unmute{flex:none}
-.jg-players{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.jg-player{
-  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;
-  background:rgba(255,255,255,.05);font-size:15px;
-}
-.jg-player.is-me{background:rgba(195,69,3,.22);box-shadow:inset 0 0 0 1px rgba(195,69,3,.6)}
-.jg-player b{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jg-player em{font-style:normal;font-size:12px;color:var(--jg-muted)}
-.jg-player.is-new{animation:sn-fup .5s var(--sn-ease) both}
-
 /* ── Mobile : clavier ouvert (ecran-jeu.js) ── */
 /* Regroupe minuteur, puces et champ ; sans effet sur la mise en page */
 .jg-dock{display:contents}
@@ -301,11 +206,12 @@
    pochette reduite (au plus 30 % de la hauteur visible, centree dans la place
    restante), minuteur et barres, puces, champ. Question, temps, chat, scores en
    direct, bandeau des joueurs et messages d'attente sont masques. */
-#s-game.page.jg.jg-typing{position:fixed;left:0;right:0;z-index:40;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+/* overflow:clip : le conteneur ne defile jamais, meme quand le focus veut montrer le champ */
+#s-game.page.jg.jg-typing{position:fixed;left:0;right:0;z-index:40;min-height:0;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
 #s-game.jg-typing .jg-top{flex:none;padding-top:8px;padding-bottom:8px}
 #s-game.jg-typing .jg-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:10px}
 #s-game.jg-typing .pstrip{display:none}
-#s-game.jg-typing .qsc.on{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+#s-game.jg-typing .qsc.on{display:flex;flex-direction:column;flex:1;min-height:0;gap:0}
 #s-game.jg-typing .jg-media{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
 /* Taille tiree de la largeur seule : une hauteur en % reste figee dans WebKit
    apres la fermeture du clavier (pochette plus carree, contenu qui remonte) */
@@ -318,13 +224,7 @@
 html.jg-lock,html.jg-lock body{overflow:hidden;overscroll-behavior:none;height:var(--jg-vvh,100%)}
 /* Clavier ouvert : le gain de points ne monte plus (la ligne du minuteur le
    couperait) ; il apparait en entier dans la ligne des puces, a droite, puis s'efface */
-.jg.jg-typing .spop{bottom:3px;line-height:24px;animation-name:jg-pfade}
-@keyframes jg-pfade{
-  0%{opacity:0;transform:translateX(-50%) scale(.85)}
-  15%{opacity:1;transform:translateX(-50%) scale(1)}
-  75%{opacity:1;transform:translateX(-50%) scale(1)}
-  100%{opacity:0;transform:translateX(-50%) scale(1)}
-}
+/* Clavier ouvert : voir "Saisie au clavier" (gain a gauche du minuteur) */
 
 /* ── Ordinateur : deux colonnes, marges de la landing ── */
 @media (min-width:1100px){
@@ -335,9 +235,6 @@ html.jg-lock,html.jg-lock body{overflow:hidden;overscroll-behavior:none;height:v
   }
   .jg-media{justify-content:flex-start}
   .jg-cover{width:min(100%, 66vh, 620px)}
-  .jg-lobby-grid{
-    max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);
-    column-gap:6vw;align-items:center;min-height:calc(100vh - 140px);
   }
 }
 @media (max-width:767px){
@@ -346,11 +243,423 @@ html.jg-lock,html.jg-lock body{overflow:hidden;overscroll-behavior:none;height:v
   .jg-step{font-size:13px}
   .jg-quit{height:36px;padding:0 14px;font-size:13px}
   .jg-body{padding:0 16px 24px}
-  .jg-lobby-grid{padding:4px 16px 32px}
 }
 
 /* Sans animation : pas de flou anime ni de deplacement */
 @media (prefers-reduced-motion:reduce){
-  .jg-cover--reveal img,.jg .spop,.jg-player.is-new,.jg-bars .eqb{animation:none}
-  .jg .sn-cover img,.jg-ring-val{transition:none}
+  .jg-cover--reveal img,.jg .spop,.jg-player.is-new{animation:none}
+  .jg-vy-ghost{display:none}
+  .jg .sn-cover img{transition:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ECRANS DE JEU : chargement (#s-load), jeu (#s-game), salle (#s-lobby)
+   Maquettes 375 x 812 : fond = aplat de la couleur de l'univers (--jg-ubg :
+   univers de la partie ; --lb-ubg : univers de la salle ; orange Sonara s'il
+   n'est pas connu), texte creme #FDDDB8 sur tous les univers, brun #2D1002
+   seulement sur les pilules creme. Tout en pilule. Titres MuseoModerno 600
+   (artiste et indice en italique 300), textes Inter. Marges 24 px, barre du
+   haut a 52 px, ligne "Univers X · ..." a 112 px.
+   ═══════════════════════════════════════════════════════════════ */
+:is(#s-game,#s-load).page.jg{background:var(--jg-ubg,var(--accent));color:var(--cream)}
+#s-lobby.page.jg{background:var(--lb-ubg,var(--accent));color:var(--cream)}
+:is(#s-game,#s-load,#s-lobby,#s-res) h2{font-weight:600;letter-spacing:0}
+
+/* Barre du haut : logo (46 px) et pilule en texte seul */
+:is(#s-game,#s-load,#s-lobby,#s-res) .jg-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:52px 24px 0}
+:is(#s-game,#s-load,#s-lobby,#s-res) .jg-logo{width:46px;height:auto;color:var(--cream)}
+:is(#s-game,#s-load,#s-lobby,#s-res) .jg-quit{
+  height:auto;padding:7px 14px;border:none;border-radius:999px;background:transparent;color:var(--cream);
+  box-shadow:inset 0 0 0 1.5px var(--cream);font-family:var(--f-text);font-size:13px;font-weight:600;line-height:1.2;
+}
+:is(#s-game,#s-load,#s-lobby,#s-res) .jg-quit:hover{background:var(--cream);color:var(--ink)}
+:is(#s-game,#s-load,#s-lobby,#s-res) .jg-quit:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+/* "Univers Zouk · Manche 1/10" (salle : "Univers Zouk · Entre proches") a 112 px */
+:is(#s-game,#s-load,#s-lobby,#s-res) .jg-step{
+  position:relative;z-index:2;margin:0;padding:26px 24px 0;text-align:left;
+  font-family:var(--f-text);font-size:13px;font-weight:600;line-height:16px;color:var(--cream);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+:is(#s-game,#s-load) .jg-body{padding:0 24px 48px}
+/* Mobile : les blocs places de la revelation se reperent sur la page entiere */
+@media (max-width:1099px){:is(#s-game,#s-load) .jg-body{position:static}}
+:is(#s-game,#s-load) .jg-k{color:var(--cream)}
+
+/* ── UN SEUL VINYLE : chargement, compte a rebours, pause et manche ──
+   Meme taille (--jg-vy) et meme place (--jg-vy-top sous la ligne de 112 px) :
+   solo 260 px a 160 px du haut (plus petit sur les ecrans bas) ; entre
+   proches 176 px a 136 px. L'anneau du compte a rebours l'entoure (le disque
+   occupe 86 % de .jg-cd-vy). */
+:is(#s-game,#s-load){--jg-vy:min(calc(100vw - 48px), clamp(120px, calc(100dvh - 493px), 260px));--jg-vy-top:32px}
+:is(#s-game,#s-load).jg-multi{--jg-vy:min(calc(100vw - 48px), 176px, max(0px, calc(100dvh - 636px)));--jg-vy-top:8px}
+/* Entre proches sur ecran bas : pas de vinyle, tout le reste tient sans defilement */
+@media (max-height:719px){
+  :is(#s-game,#s-load).jg-multi .jg-cd-vy,#s-game.jg-multi .qsc .jg-media{display:none}
+}
+/* Etiquette pochette grand format (51 % du diametre), bordure de 4 px a la
+   couleur du fond (--vy-ring, sinon couleur de l'univers) ; reflet hors etiquette */
+.vy--grand .vy-label{left:24.5%;top:24.5%;width:51%;height:51%;box-shadow:0 0 0 4px var(--vy-ring,var(--vy-label))}
+.vy--grand .vy-label img{filter:none;transform:none}
+.vy--grand .vy-sheen{-webkit-mask:radial-gradient(circle closest-side, transparent 0 54%, #000 56% 98%, transparent 100%);mask:radial-gradient(circle closest-side, transparent 0 54%, #000 56% 98%, transparent 100%)}
+/* Glissement d'un vinyle a l'autre (ecran-jeu.js) : copie de l'ancien qui s'efface */
+.jg-vy-ghost{position:absolute !important;inset:0;width:100% !important;z-index:3;pointer-events:none}
+:is(#s-game,#s-load) .vy--spin .vy-spin{animation-duration:12s}
+#s-game .jg-cover{border-radius:50%;background:transparent}
+#s-game .jg-cover--vy .vy,#s-game .jg-cover--reveal .vy{width:100%}
+#s-game .jg-cover--reveal img{border-radius:50%}
+/* Compte a rebours, pause, chargement : vinyle en haut, textes dessous */
+:is(#s-game,#s-load) .jg-cd{justify-content:flex-start;padding:0}
+:is(#s-game,#s-load) .jg-cd-vy{order:-1;width:calc(var(--jg-vy) / .86);margin-top:calc(var(--jg-vy-top) - var(--jg-vy) * .0814)}
+:is(#s-game,#s-load) .jg-cd-th{margin:28px 0 6px;font-size:14px;font-weight:500;color:var(--cream)}
+:is(#s-game,#s-load) .jg-cd-t{margin:0;font-size:28px;line-height:1.1;color:var(--cream)}
+
+/* Decompte 3, 2, 1 (#cdn, sonara.js) sous le titre du compte a rebours */
+:is(#s-game,#s-load) .jg-cd-n{display:none}
+#s-game #cds .jg-cd-n{display:block;margin-top:12px}
+#s-game .cdn{font-family:var(--f-display);font-weight:600;font-size:40px;line-height:1;color:var(--cream);font-variant-numeric:tabular-nums}
+
+/* Telephone : chargement, compte a rebours et pause avec un grand vinyle
+   (anneau compris : min(100vw - 28px, 400px), plafonne par la hauteur),
+   le titre 18px dessous ; le bloc est centre dans la zone sous l'en-tete.
+   La ligne au-dessus du titre (#lds, #cdth, #brklbl) n'est plus affichee :
+   l'en-tete la donne deja. Le decompte, sous le titre, ne decale pas le bloc
+   (meme place du vinyle sur les trois ecrans). Passage a la manche : le
+   vinyle retrecit et glisse vers sa place (ecran-jeu.js, morph). */
+@media (max-width:767px){
+  :is(#s-game,#s-load){--jg-cdw:min(calc(100vw - 28px), 400px, calc(100dvh - 270px))}
+  :is(#s-game,#s-load) .jg-cd{flex:1;position:relative;justify-content:center;padding:0}
+  :is(#s-game,#s-load) .jg-cd-vy{width:var(--jg-cdw);margin:0}
+  :is(#s-game,#s-load) .jg-cd-th{display:none}
+  :is(#s-game,#s-load) .jg-cd-t{margin:18px 0 0;font-size:min(28px, 7.6vw);line-height:1.1;white-space:nowrap}
+  #s-game #cds .jg-cd-n{position:absolute;left:0;right:0;top:calc(50% + (var(--jg-cdw) + 18px + 31px) / 2 + 12px);margin:0}
+}
+
+/* ── Manche (mobile) ── */
+#s-game .qsc.on{display:flex;flex-direction:column;align-items:stretch;flex:1;gap:0;max-width:none}
+#s-game .qsc .jg-media{flex:none;margin-top:var(--jg-vy-top)}
+#s-game .qsc .jg-cover{width:var(--jg-vy)}
+#s-game .qsc .jg-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:0;margin-top:38px}
+/* Ordre d'affichage (les elements multijoueur au-dessus du champ) */
+#s-game .jg-qrow{order:1}
+#s-game .qsc .jg-bar{order:2}
+#s-game .jg-times{order:3}
+#s-game .qcmg{order:4}
+#s-game .jg-found{order:5}
+#s-game .jg-live{order:6}
+#s-game .wmsg{order:7}
+#s-game .jg-status{order:8}
+#s-game .panch{order:9}
+#s-game .jg-input{order:10}
+#s-game .jg-chat{display:none !important}   /* messages lus par ecran-jeu.js (indice) */
+
+/* "Qui chante ?" et la pilule multiplicateur + temps (une ligne) */
+#s-game .jg-qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+#s-game .jg-q{min-width:0;font-family:var(--f-display);font-weight:600;font-size:clamp(24px,8.3vw,31px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-game .jg-clock{
+  flex:none;display:inline-flex;align-items:center;height:46px;padding:0 6px;border-radius:999px;
+  box-shadow:inset 0 0 0 1.5px var(--cream);
+}
+#s-game .jg-mult{
+  display:none;align-items:center;height:34px;width:auto;padding:0 12px;border-radius:999px;
+  background:var(--cream);color:var(--ink);font-family:var(--f-text);font-size:14px;font-weight:700;line-height:1;
+}
+#s-game .jg-mult.is-on{display:inline-flex}
+#s-game .jg-tnum{padding:0 10px 0 4px;font-family:var(--f-text);font-size:17px;font-weight:700;line-height:1;color:var(--cream);font-variant-numeric:tabular-nums}
+#s-game .jg-mult:not(.is-on) + .jg-tnum{padding:0 10px}
+
+/* Extrait : barre fine creme et temps */
+#s-game .jg-bar{height:3px;border-radius:999px;background:rgba(253,221,184,.3)}
+#s-game .jg-bar-fill{border-radius:999px;background:var(--cream)}
+#s-game .jg-bar-fill::after{display:none}
+#s-game .qsc .jg-bar{margin-top:17px}
+#s-game .jg-times{margin-top:7px;font-size:12px;font-weight:500;line-height:15px;color:var(--cream)}
+
+/* Pilules "Artiste" / "Titre" : contour tant que non trouve, creme une fois
+   trouve. Libelle court affiche (::before) ; le texte de sonara.js
+   ("Artiste trouve") reste lu par les lecteurs d'ecran */
+#s-game .jg-found{margin-top:17px;min-height:34px;gap:8px}
+#s-game .jg-chip{
+  padding:8px 16px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--cream);
+  font-size:0;line-height:1.2;color:var(--cream);
+}
+#s-game .jg-chip::before{font-size:13px;font-weight:600}
+#s-game .jg-chip[data-k="artist"]::before{content:"Artiste";content:"Artiste" / ""}
+#s-game .jg-chip[data-k="title"]::before{content:"Titre";content:"Titre" / ""}
+#s-game .jg-chip.is-ok{background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--cream)}
+
+/* Chargement de l'extrait, son bloque : seulement s'il y a quelque chose a dire */
+#s-game .jg-status{display:flex;align-items:center;gap:10px;margin-top:12px}
+#s-game .jg-status:not(:has(.jg-ald.on)):not(:has(.astatus:not(:empty))):has(.jg-unmute[hidden]){display:none}
+#s-game .jg-listen,#s-game .astatus{color:var(--cream)}
+#s-game .jg-unmute{padding:8px 16px;background:var(--cream);color:var(--ink);font-size:13px;box-shadow:none}
+#s-game .jg-unmute:hover{background:var(--cream);color:var(--ink)}
+
+/* Indice au-dessus du champ (bas a 120 px) et gain de points a droite */
+#s-game .panch{
+  position:relative;inset:auto;width:auto;overflow:visible;pointer-events:none;
+  min-height:20px;margin-top:auto;padding-top:16px;margin-bottom:16px;
+}
+#s-game .jg-hint{display:block;font-family:var(--f-display);font-style:italic;font-weight:300;font-size:16px;line-height:20px;color:var(--cream)}
+#s-game .spop{right:0;bottom:0;font-weight:600;font-size:20px;line-height:20px}
+/* Entre proches, clavier ferme : les scores en direct sont juste au-dessus ;
+   le gain apparait puis s'efface sur place, au-dessus du champ, sans monter */
+#s-game.jg-multi:not(.jg-typing) .spop{animation-name:jg-pfade-bas}
+@keyframes jg-pfade-bas{
+  0%{opacity:0;transform:translateX(-50%) scale(.85)}
+  15%{opacity:1;transform:translateX(-50%) scale(1)}
+  75%{opacity:1;transform:translateX(-50%) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) scale(1)}
+}
+
+/* Champ de reponse : pilule creme, envoi a la touche Entree */
+#s-game .jg-input{height:56px;padding:0 24px;gap:0;border-radius:999px;background:var(--cream);box-shadow:none;overflow:hidden}
+/* Champ toujours actif pendant la manche : le curseur suffit (pas d'anneau, maquette) */
+#s-game .jg-input:focus-within{box-shadow:none;outline:none}
+#s-game .ani{font-size:17px;font-weight:500;color:var(--ink)}
+#s-game .ani::placeholder{color:rgba(45,16,2,.6)}
+#s-game .ani-prog{display:none}
+/* Bouton d'envoi : rond dans le champ, a droite ; le texte ne passe pas dessous */
+#s-game .jg-input{padding-right:62px}
+#s-game .vbtn{
+  position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0;border:none;border-radius:999px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;background:var(--jg-ubg,var(--accent));color:var(--cream);
+  transition:background-color .15s ease,opacity .15s ease;
+}
+#s-game .vbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#s-game .vbtn:hover:not(:disabled){transform:none}
+#s-game .vbtn:active:not(:disabled){background:color-mix(in srgb, var(--jg-ubg,var(--accent)) 78%, var(--ink))}
+#s-game .vbtn:disabled{opacity:.45;cursor:default}
+#s-game .vbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#s-game .wmsg{margin-top:12px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--cream);color:var(--cream)}
+
+/* ── ENTRE PROCHES : lignes de joueurs (scores en direct, classement) ── */
+/* Libelles "Scores en direct", "Classement", "Joues" */
+#s-game :is(.jg-live,.jg-rank,.jg-hist) > .jg-k{margin:0 0 2px;font-size:13px;font-weight:600;opacity:.9;color:var(--cream)}
+/* Rang, nom (et detail dessous), score a droite ; ma ligne en creme rempli */
+#s-game .lrrow,#s-game .rnkr{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;
+  padding:0 22px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--cream);
+  color:var(--cream);font-family:var(--f-text);will-change:transform;
+}
+#s-game .lrrow{height:52px;flex:none}
+#s-game .rnkr{height:54px}
+#s-game .lrrow.me,#s-game .rnkr.me{background:var(--cream);color:var(--ink);box-shadow:none}
+#s-game :is(.lrpos,.rpos){font-size:14px;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums}
+#s-game :is(.lrnm,.rnm){min-width:0;font-size:15px;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s-game .lrnm b{font-weight:700}
+#s-game .lrnm small,#s-game .rnm .rtm{display:block;margin-top:1px;font-size:12px;font-weight:500;opacity:.75;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+#s-game :is(.lrsc,.rsc){font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+/* Pendant la manche : sous les pilules, la liste defile seule si elle est longue */
+#s-game .jg-live{margin-top:16px;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#s-game.jg-multi .qsc .jg-panel{margin-top:24px}
+
+/* ── Revelation (mobile, solo) ── */
+/* Titre puis artiste sur une ligne a 150 px du haut (taille ajustee par
+   ecran-jeu.js, 23 a 16 px), temps dessous, vinyle de 250 px au milieu
+   exact de la page, points a 590 px, manche suivante a 48 px du bas */
+#s-game{--rv-vy:clamp(140px, calc(100dvh - 562px), 250px)}
+#s-game .jg-rv-t{margin:0;font-family:var(--f-display);font-weight:600;font-size:23px;line-height:1.2;color:var(--cream);white-space:nowrap}
+#s-game .jg-rv-ar{font-style:italic;font-weight:300}
+#s-game .jg-rv-times{
+  display:flex;align-items:center;gap:12px;margin:12px 0 0;white-space:nowrap;
+  font-family:var(--f-text);font-size:14px;font-weight:500;line-height:1.3;color:var(--cream);
+}
+#s-game .jg-rv-sep{color:rgba(253,221,184,.6)}
+#s-game .jg-rv-times:empty{display:none}
+/* Phrase de sonara.js : affichee entre proches seulement (solo : les temps ci-dessus) */
+#s-game .revv{display:none}
+#s-game .rvsc .jg-cover{width:var(--rv-vy)}
+#s-game .jg-rv-pts{margin:0;text-align:center;font-family:var(--f-display);font-weight:600;line-height:1;color:var(--cream)}
+/* 100 px a 812 px de haut ; plus petit sur les ecrans bas */
+#s-game .jg-rv-n{font-size:clamp(64px, 12.3dvh, 100px);line-height:1}
+#s-game .jg-rv-u{font-size:24px}
+#s-game .jg-next{gap:12px}
+#s-game .jg-next .jg-bar-fill{background:var(--cream)}
+#s-game .pbl{font-size:13px;font-weight:500;color:rgba(253,221,184,.85)}
+@media (max-width:1099px){
+  #s-game:not(.jg-multi) .rvsc.on{display:block;max-width:none}
+  #s-game:not(.jg-multi) .rvsc .jg-panel{position:absolute;inset:0;z-index:1;display:block;padding:150px 24px 0;pointer-events:none}
+  #s-game:not(.jg-multi) .rvsc .jg-panel > *{pointer-events:auto}
+  #s-game:not(.jg-multi) .rvsc .jg-media{position:absolute;left:0;right:0;top:calc(50% - var(--rv-vy) / 2);z-index:1;display:flex;justify-content:center}
+  #s-game:not(.jg-multi) .jg-rv-pts{position:absolute;left:24px;right:24px;top:calc(50% + var(--rv-vy) / 2 + clamp(24px, 7.3dvh, 59px))}
+  #s-game:not(.jg-multi) .jg-next{position:absolute;left:24px;right:24px;bottom:48px}
+}
+
+/* ── Revelation entre proches : sans vinyle, les points tout de suite ──
+   Titre + artiste a 150 px, phrase de statut (#rvv) 14 px plus bas, points
+   a 222 px, "Classement" a 352 px, "Joues" dessous ; barre et "Prochaine
+   manche" fixees en bas, la liste defilant sous un fondu de 150 px. */
+#s-game.jg-multi .rvsc .jg-media{display:none}
+#s-game.jg-multi .rvsc.on{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:none;padding:22px 0 140px}
+#s-game.jg-multi .rvsc .jg-panel{display:contents}
+#s-game.jg-multi .jg-rv-times{display:none}
+#s-game.jg-multi .revv{display:block;margin:14px 0 0;padding:0;border-radius:0;background:none;box-shadow:none;font-family:var(--f-text);font-size:14px;font-weight:500;line-height:18px;color:var(--cream)}
+#s-game.jg-multi .jg-rv-pts{margin-top:12px}
+#s-game.jg-multi .jg-rank{margin-top:30px}
+#s-game.jg-multi .jg-hist{display:flex !important;flex-direction:column;gap:8px;margin-top:20px}
+#s-game.jg-multi .jg-next{position:absolute;left:24px;right:24px;bottom:48px;z-index:2;background:var(--jg-ubg,var(--accent))}
+#s-game.jg-multi .jg-next::before{
+  content:"";position:absolute;left:-24px;right:-24px;bottom:100%;height:150px;pointer-events:none;
+  background:linear-gradient(to bottom, transparent, var(--jg-ubg,var(--accent)));
+}
+#s-game.jg-multi .jg-next::after{content:"";position:absolute;left:-24px;right:-24px;top:100%;height:48px;background:var(--jg-ubg,var(--accent))}
+/* Joues : titre (600) puis artiste (italique 300) sur une ligne, resultat a droite */
+#s-game .jg-hist .hrow{
+  display:flex;align-items:center;gap:12px;height:46px;padding:0 20px;border-radius:999px;
+  box-shadow:inset 0 0 0 1.5px var(--cream);color:var(--cream);
+}
+#s-game .jg-hist .hinfo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-display);font-size:15px;line-height:1.2}
+#s-game .jg-hist .htit{font-weight:600}
+#s-game .jg-hist .hart{font-style:italic;font-weight:300}
+#s-game .jg-hist .hbdg{flex:none;padding:0;background:none;box-shadow:none;font-family:var(--f-text);font-size:13px;font-weight:600;color:var(--cream)}
+#s-game .jg-hist .hbdg.nok{font-weight:500}
+
+/* ── Saisie au clavier (mobile, ecran-jeu.js) : tout tient au-dessus du clavier ──
+   De haut en bas : en-tete, vinyle, une rangee pilules Artiste / Titre a
+   gauche et minuteur a droite, l'indice s'il y en a un, puis le champ et son
+   bouton d'envoi. Le vinyle prend la place restante, 16px au-dessus et 16px
+   au-dessous (zone visible - en-tete 73px - rangee, champ et marges 124px
+   - 2 x 16px), sans depasser la largeur. */
+#s-game.jg-typing .jg-top{padding-top:8px}
+#s-game.jg-typing .jg-step{padding-top:8px}
+#s-game.jg-typing .qsc .jg-media{flex:1 1 auto;min-height:0;margin-top:0;display:flex;align-items:center;justify-content:center}
+#s-game.jg-typing .qsc .jg-cover{width:min(100%, max(48px, calc(var(--jg-vvh,100vh) - 229px)))}
+#s-game.jg-typing .qsc .jg-panel{
+  flex:none;margin-top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;
+}
+#s-game.jg-typing .jg-qrow{display:contents}
+#s-game.jg-typing .jg-clock{grid-column:2;grid-row:1}
+#s-game.jg-typing .jg-found{grid-column:1;grid-row:1;margin-top:0;min-height:0}
+#s-game.jg-typing .jg-status{grid-column:1 / -1;grid-row:2;margin-top:8px}
+#s-game.jg-typing .panch{grid-column:1 / -1;grid-row:3;margin:0;padding:0;min-height:0}
+#s-game.jg-typing .jg-hint:not(:empty){margin-top:10px}
+#s-game.jg-typing .jg-input{grid-column:1 / -1;grid-row:4;margin-top:12px}
+#s-game.jg-typing .jg-body{padding-bottom:10px}
+/* Hauteur reelle du clavier appliquee apres coup (ecran-jeu.js) : transition
+   courte de la hauteur et du vinyle, jamais un saut (rien sans animation) */
+#s-game.jg-typing.jg-kb-adj{transition:height .18s cubic-bezier(.65,0,.35,1)}
+#s-game.jg-typing.jg-kb-adj .qsc .jg-cover{transition:width .18s cubic-bezier(.65,0,.35,1)}
+@media (prefers-reduced-motion:reduce){#s-game.jg-typing.jg-kb-adj,#s-game.jg-typing.jg-kb-adj .qsc .jg-cover{transition:none}}
+/* Gain de points (+15 pts, sonara.js) : dans la place libre de la rangee,
+   bord droit a 12px du minuteur (largeur reelle du minuteur, avec ou sans
+   la pastille x2 / x3 : --jg-clock-w, ecran-jeu.js), centre sur la rangee ;
+   apparait puis s'efface sur place. Place insuffisante (is-above,
+   ecran-jeu.js) : juste au-dessus de la rangee, jamais sur le minuteur. */
+#s-game.jg-typing .qsc .jg-panel{position:relative}
+#s-game.jg-typing .panch{position:static}
+#s-game.jg-typing .spop{
+  top:23px;bottom:auto;right:calc(var(--jg-clock-w, 91px) + 12px);translate:none;
+  line-height:20px;white-space:nowrap;animation:jg-pfade-ici 1.2s var(--sn-ease) forwards;
+}
+#s-game.jg-typing .spop.is-above{top:-12px}
+@keyframes jg-pfade-ici{
+  0%{opacity:0;transform:translateY(-50%) scale(.85)}
+  15%{opacity:1;transform:translateY(-50%) scale(1)}
+  75%{opacity:1;transform:translateY(-50%) scale(1)}
+  100%{opacity:0;transform:translateY(-50%) scale(1)}
+}
+
+/* ═══════════════════════ SALLE D'ATTENTE (#s-lobby) ═══════════════════════
+   Sans vinyle. Code a 200 px, lien a 316 px, "Joueurs" a 448 px, action en
+   bas (48 px). La liste des joueurs defile seule si elle est longue. */
+#s-lobby .jg-lobby-grid{
+  position:relative;z-index:1;flex:1;min-height:0;width:100%;max-width:none;margin:0;
+  display:flex;flex-direction:column;gap:0;padding:0 24px 48px;
+}
+#s-lobby .jg-lobby-main{display:flex;flex-direction:column;align-items:stretch;gap:0}
+#s-lobby .jg-lobby-codek{margin:48px 0 0;text-align:center;font-size:13px;font-weight:500;line-height:16px;opacity:.9;color:var(--cream)}
+#s-lobby .jg-code{
+  margin:8px 0 0;text-align:center;font-family:var(--f-text);font-weight:800;font-size:min(92px, 28vw);line-height:1;
+  letter-spacing:.01em;color:var(--cream);font-variant-numeric:tabular-nums;
+}
+/* Lien d'invitation dans une pilule, bouton "Copier" a droite */
+#s-lobby .jg-link{
+  display:flex;align-items:center;gap:10px;height:52px;margin-top:24px;padding:0 7px 0 22px;border-radius:999px;
+  box-shadow:inset 0 0 0 1.5px var(--cream);
+}
+#s-lobby .jg-link-url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+#s-lobby .jg-link-copy{
+  flex:none;height:38px;padding:0 16px;border:none;border-radius:999px;cursor:pointer;
+  background:var(--cream);color:var(--ink);font-family:var(--f-text);font-size:14px;font-weight:600;white-space:nowrap;
+}
+#s-lobby .jg-share{
+  height:48px;margin-top:10px;border:none;border-radius:999px;cursor:pointer;background:transparent;
+  box-shadow:inset 0 0 0 1.5px var(--cream);color:var(--cream);font-family:var(--f-text);font-size:15px;font-weight:600;
+}
+#s-lobby :is(.jg-link-copy,.jg-share):focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+@media (hover:hover){#s-lobby .jg-share:hover{background:rgba(253,221,184,.12)}}
+/* Joueurs : un pseudo par ligne, "Hote" a droite ; ma ligne en creme rempli */
+#s-lobby .jg-lobby-side{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:22px}
+#s-lobby .jg-lobby-side > .jg-k{margin:0 0 10px;font-size:13px;font-weight:600;line-height:16px;opacity:.9;color:var(--cream)}
+#s-lobby .jg-players{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+#s-lobby .jg-player{
+  display:flex;align-items:center;gap:14px;flex:none;height:52px;padding:0 22px;border-radius:999px;
+  background:transparent;box-shadow:inset 0 0 0 1.5px var(--cream);color:var(--cream);
+}
+#s-lobby .jg-player.is-me{background:var(--cream);color:var(--ink);box-shadow:none}
+#s-lobby .jg-player b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:700}
+#s-lobby .jg-player em{flex:none;font-family:var(--f-display);font-style:italic;font-weight:300;font-size:14px}
+#s-lobby .jg-player.is-new{animation:sn-fup .5s var(--sn-ease) both}
+#s-lobby .jg-empty{display:none;margin:10px 0 0;font-size:12px;opacity:.85;color:var(--cream)}
+#s-lobby.jg-alone .jg-empty{display:block}
+/* En bas : lancer (hote) ou attendre (invite) */
+#s-lobby .jg-lobby-foot{flex:none;margin-top:16px}
+#s-lobby .jg-lobby-act{width:100%;margin:0}
+#s-lobby .jg-hint{margin:0 0 12px;text-align:center;font-family:var(--f-display);font-style:italic;font-weight:300;font-size:min(15px, 4.4vw);color:var(--cream);white-space:nowrap}
+#s-lobby #lobby-host-actions:has(#btn-start-multi:not(:disabled)) .jg-hint{display:none}
+#s-lobby .jg-start{
+  display:block;width:100%;height:56px;border:none;border-radius:999px;cursor:pointer;
+  background:var(--cream);color:var(--ink);font-family:var(--f-text);font-size:17px;font-weight:700;
+}
+#s-lobby .jg-start:disabled{cursor:default;background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--cream);opacity:.8;font-weight:600}
+#s-lobby .jg-start:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+#s-lobby .jg-wait{display:flex;align-items:center;justify-content:center;height:56px;padding:0 22px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--cream)}
+#s-lobby .jg-wait p{margin:0;font-size:15px;font-weight:600;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Salle d'attente sur ecran bas (moins de 700 px) : ecarts et code resserres,
+   la page defile plutot que de couper le bouton du bas */
+@media (max-width:1099px) and (max-height:699px){
+  #s-lobby.page.jg{height:auto !important;min-height:100dvh;overflow:visible !important}
+  #s-lobby .jg-lobby-codek{margin-top:24px}
+  #s-lobby .jg-code{font-size:min(72px, 22vw);margin-top:4px}
+  #s-lobby .jg-link{margin-top:16px}
+  #s-lobby .jg-share{margin-top:8px}
+  #s-lobby .jg-lobby-side{flex:none;margin-top:16px}
+  #s-lobby .jg-lobby-foot{margin-top:20px}
+}
+
+/* ── Ordinateur : deux colonnes (vinyle a gauche), memes couleurs et formes ── */
+@media (min-width:1100px){
+  :is(#s-game,#s-load,#s-lobby,#s-res) .jg-top{padding:32px var(--neb-margin) 0}
+  :is(#s-game,#s-load,#s-lobby,#s-res) .jg-logo{width:56px}
+  :is(#s-game,#s-load,#s-lobby,#s-res) .jg-step{padding:22px var(--neb-margin) 0}
+  :is(#s-game,#s-load) .jg-body{padding:12px var(--neb-margin) 48px}
+  /* Vinyle de gauche : meme taille et meme place au compte a rebours, a la
+     pause et pendant la manche */
+  :is(#s-game,#s-load){--jg-vy:min(64vh, 560px)}
+  :is(#s-game,#s-load).jg-multi{--jg-vy:min(64vh, 560px)}
+  #s-game .qsc.on,#s-game .rvsc.on,:is(#s-game,#s-load) .jg-cd:is(.on,.jg-cd--load){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,520px);column-gap:6vw;row-gap:0;align-items:center;
+    width:100%;max-width:1240px;margin:0 auto;min-height:calc(100vh - 170px);min-height:calc(100dvh - 170px);text-align:left;
+  }
+  #s-game .qsc .jg-media,#s-game .rvsc .jg-media{margin:0;justify-content:center}
+  #s-game .qsc .jg-cover,#s-game .rvsc .jg-cover{width:min(100%, var(--jg-vy))}
+  :is(#s-game,#s-load) .jg-cd-vy{grid-column:1;grid-row:1 / span 2;justify-self:center;align-self:center;margin:0;width:calc(var(--jg-vy) / .86)}
+  :is(#s-game,#s-load) .jg-cd-th{grid-column:2;grid-row:1;align-self:end;margin:0 0 8px}
+  :is(#s-game,#s-load) .jg-cd-t{grid-column:2;grid-row:2;align-self:start;font-size:40px}
+  #s-game #cds .jg-cd-n{grid-column:2;grid-row:3;align-self:start;margin-top:16px}
+  #s-game #cds .jg-cd-vy{grid-row:1 / span 3}
+  #s-game .qsc .jg-panel{margin-top:0;gap:0}
+  #s-game .panch{margin-top:28px}
+  #s-game .jg-q{font-size:40px}
+  #s-game .rvsc .jg-panel{gap:0}
+  #s-game .jg-rv-pts{margin-top:28px;text-align:left}
+  #s-game .jg-rank{margin-top:24px}
+  #s-game .jg-next{margin-top:28px}
+  /* Revelation entre proches : une colonne centree, sans vinyle */
+  #s-game.jg-multi .rvsc.on{display:flex;flex-direction:column;max-width:560px;min-height:0;padding-bottom:140px}
+  #s-game.jg-multi .jg-rv-pts{text-align:center}
+  #s-game.jg-multi .jg-next{position:fixed;left:50%;right:auto;bottom:calc(48px + var(--sa-b));width:min(560px, calc(100% - 48px));transform:translateX(-50%)}
+  /* Salle d'attente : une colonne centree */
+  #s-lobby .jg-lobby-grid{max-width:520px;margin:0 auto;padding-bottom:48px}
 }

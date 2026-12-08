@@ -115,7 +115,7 @@ const PAGES = {
   '/a-propos': { file: 'sonara.html', title: 'À propos · Sonara',
     desc: "L'histoire de Sonara, le blind test caribéen né d'une soirée entre frère et sœur : transmettre, rassembler, faire découvrir les sons de la Caraïbe et s'amuser." },
   '/comment-jouer': { file: 'sonara.html', title: 'Comment jouer · Sonara',
-    desc: "Les règles de Sonara : choisis ton univers et ton son-nom, écoute l'extrait, trouve l'artiste et le titre. Jusqu'à 90 points par morceau, ×3 si tu réponds vite." },
+    desc: "Les règles de Sonara : choisis ton univers et ton pseudo, écoute l'extrait, trouve l'artiste et le titre. Jusqu'à 90 points par morceau, ×3 si tu réponds vite." },
   '/mentions-legales': { file: 'mentions-legales.html', title: 'Mentions légales · Sonara',
     desc: "Mentions légales de Sonara, le blind test musical caribéen gratuit : éditeur du site, hébergeur, propriété intellectuelle des extraits et moyens de contact." },
   '/politique-de-confidentialite': { file: 'politique-confidentialite.html', title: 'Politique de confidentialité · Sonara',

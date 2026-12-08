@@ -429,7 +429,7 @@ document.addEventListener('click', function(e) {
       if(modal) {
         modal.classList.add('open');
         var inp = modal.querySelector('.pseudo-inp');
-        if(inp) { if(!inp.value && G.ps) inp.value = G.ps; inp.style.borderColor=''; setTimeout(function(){ inp.focus(); },50); }
+        if(inp) { if(!inp.value && G.ps) inp.value = G.ps; inp.style.borderColor=''; setTimeout(function(){ inp.focus({preventScroll:true}); },50); }
       }
       return;
     }
@@ -463,7 +463,7 @@ document.addEventListener('click', function(e) {
 $('ani-form').addEventListener('submit', function(e){
   e.preventDefault();
   freeSubmit();
-  var ani=$('ani');if(!ani.disabled)ani.focus();
+  var ani=$('ani');if(!ani.disabled)ani.focus({preventScroll:true});
 });
 // Toucher la fleche ne retire pas le focus du champ (sinon le clavier se ferme) :
 // au doigt, on annule le toucher (focus garde) et on envoie nous-memes ;
@@ -708,7 +708,6 @@ function hideG(){
   $('qsc').classList.remove('on');$('rvsc').classList.remove('on');
 }
 function doCD(){
-  G._played=G.theme;   // univers de la derniere partie jouee (Defi a partager du footer)
   hideG();$('cds').classList.add('on');
   $('cdth').textContent='Univers '+G.theme;
   var n=3,el=$('cdn');el.textContent=n;sfxCd();
@@ -720,6 +719,7 @@ function doCD(){
 function doBreak(nextIdx,cb){
   hideG();$('brksc').classList.add('on');
   $('brklbl').textContent='Manche '+(nextIdx+1)+'/'+G.qs.length;
+  $('gqc').textContent=nextIdx+1;$('gqt').textContent=G.qs.length;   // en-tete : la manche annoncee
   var t=5;$('brknum').textContent=t;
   var fill=$('brkfill');fill.style.transition='none';fill.style.width='0%';
   requestAnimationFrame(function(){fill.style.transition='width 5s linear';fill.style.width='100%'});
@@ -732,7 +732,7 @@ function doQ(){
   G.ans=false;G._revealed=false;G._questionActive=false;G._pendingReveal=false;
   var dur=G.td; // 30s fixe pour chaque question
   $('gqc').textContent=G.cq+1;$('gqt').textContent=G.qs.length;
-  var ani=$('ani');ani.value='';ani.disabled=false;ani.className='ani';ani.placeholder='Titre ou artiste…';
+  var ani=$('ani');ani.value='';ani.disabled=false;ani.className='ani';ani.placeholder='Titre ou artiste';
   $('vbtn').disabled=true;
   G.foundA=false;G.foundT=false;
   var ft=$('found-tags');if(ft)ft.innerHTML='';
@@ -759,7 +759,7 @@ function doQ(){
     G._questionActive=true;G._t0=Date.now();   // debut reel du temps (affichage de la revelation)
     if(G._pendingReveal){G._pendingReveal=false;G._revealed=true;doReveal();return;}
     if(G.amode==='qcm')renderQCM(G.opts,false);
-    else setTimeout(function(){ani.focus()},200);
+    else setTimeout(function(){ani.focus({preventScroll:true})},200);
     G.ti=setInterval(function(){
       G.tl--;uTm(G.tl,dur);
       if(G.tl<=5&&G.tl>0)sfxBp();
@@ -973,7 +973,7 @@ function tryGuess(v,byUser){
     if(G.foundT){var mec=G.pl.filter(function(p){return p.me})[0];if(mec)mec.c=(mec.c||0)+1;}
     updateFoundScore('artist');
     // Vider le champ pour retaper le titre
-    if(byUser&&!G.foundT){var ani=$('ani');ani.value='';ani.placeholder='Maintenant le titre…';ani.focus();}
+    if(byUser&&!G.foundT){var ani=$('ani');ani.value='';ani.placeholder='Maintenant le titre';ani.focus({preventScroll:true});}
   } else if(matchT){
     G.foundT=true;
     addChatMsg('Tu as trouvé le titre, maintenant l\'artiste !','found');
@@ -982,7 +982,7 @@ function tryGuess(v,byUser){
     if(G.foundA){var mec=G.pl.filter(function(p){return p.me})[0];if(mec)mec.c=(mec.c||0)+1;}
     updateFoundScore('title');
     // Vider le champ pour retaper l'artiste
-    if(byUser&&!G.foundA){var ani=$('ani');ani.value='';ani.placeholder='Maintenant l\'artiste…';ani.focus();}
+    if(byUser&&!G.foundA){var ani=$('ani');ani.value='';ani.placeholder='Maintenant l\'artiste';ani.focus({preventScroll:true});}
   } else if(closeA||closeT){
     addChatMsg('"'+v+'" est proche de la bonne réponse !','close');
   } else if(byUser&&v.trim().length>2){
@@ -1126,7 +1126,7 @@ function updateHdr(){var ft=document.getElementById("fig-theme-title");if(ft&&G.
 }
 function renderPstrip(){
   $('pstrip').innerHTML=G.pl.map(function(p){
-    return '<div class="pchip'+(p.me?' me':'')+(p.ans?' ans':'')+'" data-n="'+esc(p.n)+'">'+'<span>'+esc(ini(p.n))+'</span><span>'+esc(p.n.length>8?p.n.slice(0,7)+'…':p.n)+'</span><span class="cp">'+(p.me?G.sc:p.s)+'</span></div>';
+    return '<div class="pchip'+(p.me?' me':'')+(p.ans?' ans':'')+'" data-n="'+esc(p.n)+'"><span>'+esc(p.n.length>8?p.n.slice(0,7)+'…':p.n)+'</span><span class="cp">'+(p.me?G.sc:p.s)+'</span></div>';
   }).join('');
   var lr=$('live-rank');
   if(!lr)return;
@@ -1138,9 +1138,7 @@ function renderPstrip(){
       var sc=p.me?G.sc:p.s;
       return '<div class="lrrow'+(p.me?' me':'')+(p.ans?' ans':'')+'" data-n="'+esc(p.n)+'">'+
         '<span class="lrpos">'+(i+1)+'</span>'+
-        '<span class="lrav">'+ini(p.n)+'</span>'+
-        '<span class="lrnm">'+esc(p.n)+(p.me?' (toi)':'')+'</span>'+
-        '<span class="lrans" title="A repondu"></span>'+
+        '<span class="lrnm"><b>'+esc(p.n)+(p.me?' (toi)':'')+'</b>'+(p.ans?'<small>A répondu</small>':'')+'</span>'+
         '<span class="lrsc">'+sc+'</span>'+
       '</div>';
     }).join('');
@@ -1171,7 +1169,7 @@ function doReveal(){
   // Entre proches : temps mesure par le serveur (le meme que dans le recapitulatif)
   var myR=(G._recap||[]).filter(function(r){return r.id===G_MULTI.playerId;})[0];
   var tFound=foundTime(myR&&myR.ms!=null?myR.ms:G._tFound,myR&&myR.ms!=null);
-  if(G.foundA&&G.foundT){v.className='revv vok';v.textContent='Les deux trouvés en '+tFound+' s. Sé ou !'}
+  if(G.foundA&&G.foundT){v.className='revv vok';v.textContent='Les deux trouvés en '+tFound+' s.'}
   else if(G.foundA){v.className='revv vok';v.textContent='Artiste trouvé, titre manqué'}
   else if(G.foundT){v.className='revv vok';v.textContent='Titre trouvé, artiste manqué'}
   else if($('ani').value.trim()||document.querySelector('.qb.wrong')){v.className='revv vno';v.textContent='Pas trouvé cette fois'}
@@ -1182,13 +1180,13 @@ function doReveal(){
   function sec(ms){return foundTime(ms,true)+' s';}
   $('rnkm').innerHTML='<p class="jg-k">Classement</p>'+sorted.slice(0,5).map(function(p,i){
     var r=recap[p.id],line=r?(r.ms!=null?sec(r.ms)+' · +'+r.pts+' pts':'Pas trouvé'):'';
-    return '<div class="rnkr'+(p.me?' me':'')+'" data-n="'+esc(p.n)+'"><span class="rpos">'+(i+1)+'</span><span class="rav">'+esc(ini(p.n))+'</span><span class="rnm">'+esc(p.n)+(p.me?' (toi)':'')+(line?'<small class="rtm">'+line+'</small>':'')+'</span><span class="rsc">'+(p.me?G.sc:p.s)+'</span></div>';
+    return '<div class="rnkr'+(p.me?' me':'')+'" data-n="'+esc(p.n)+'"><span class="rpos">'+(i+1)+'</span><span class="rnm">'+esc(p.n)+(p.me?' (toi)':'')+(line?'<small class="rtm">'+line+'</small>':'')+'</span><span class="rsc">'+(p.me?G.sc:p.s)+'</span></div>';
   }).join('');
   G._recap=null;
   // Historique : enregistrer ce track
   if(!G.history)G.history=[];
   var found=G.foundA&&G.foundT?'both':G.foundA?'artist':G.foundT?'title':'none';
-  G.history.unshift({e:ini(q.t),t:q.t,a:q.a,found:found});
+  G.history.unshift({t:q.t,a:q.a,found:found});
   var hl=$('hist-list');
   if(hl&&G.history.length>0){
     hl.style.display='block';
@@ -1197,8 +1195,7 @@ function doReveal(){
     hl.innerHTML='<p class="jg-k">Joués</p>'+
       G.history.slice(0,5).map(function(h){
         return '<div class="hrow">'+
-          '<div class="hem">'+h.e+'</div>'+
-          '<div class="hinfo"><div class="htit">'+h.t+'</div><div class="hart">'+h.a+'</div></div>'+
+          '<div class="hinfo"><span class="htit">'+esc(h.t)+'</span> <span class="hart">'+esc(h.a)+'</span></div>'+
           '<div class="hbdg '+(ok2[h.found]?'ok':'nok')+'">'+labels[h.found]+'</div>'+
         '</div>';
       }).join('');
@@ -1233,27 +1230,16 @@ function doResults(){
   var sorted=G.pl.slice().sort(function(a,b){return b.s-a.s});G.res=sorted;
   // Rangs : egalite = meme rang (1, 1, 3)
   sorted.forEach(function(p,i){if(!fin||p.rank==null)p.rank=i&&p.s===sorted[i-1].s?sorted[i-1].rank:i+1;});
-  var me=sorted.filter(function(p){return p.me})[0]||sorted[0];var mr=sorted.indexOf(me)+1;
-  var rks=['premier·e','deuxième','troisième','quatrième'];
-  var mc2=(G.pl.filter(function(p){return p.me})[0]||{}).c||0;
-  var pct=G.qs.length>0?mc2/G.qs.length:0;
-  var rmsgTxt;
-  if(pct===1)rmsgTxt=me.n+' a tout déchiré !';
-  else if(pct>=0.7)rmsgTxt=me.n+', bien joué !';
-  else if(pct>=0.4)rmsgTxt='Bien joué '+me.n+', '+(rks[mr-1]||mr+'ème');
-  else if(pct>0)rmsgTxt=me.n+', continue comme ça !';
-  else rmsgTxt=me.n+', la prochaine fois sera la bonne !';
-  if(fin)rmsgTxt=fin.phrase;   // meme phrase pour tous : personne ne se voit gagnant a tort
-  $('rmsg').textContent=rmsgTxt;
-  // Affichage (filigrane, podium, classement) : ecran-resultats.js
+  var me=sorted.filter(function(p){return p.me})[0]||sorted[0];
+  // Solo : toujours "Bien joue !" ; en groupe, aucune phrase (message masque)
+  $('rmsg').textContent=sorted.length<2?'Bien joué !':'';
+  // Affichage (score, classement) : ecran-resultats.js
   if(window.SonaraResultats)SonaraResultats.render(sorted);
-  var mc=(G.pl.filter(function(p){return p.me})[0]||{}).c||0,pos=sorted.findIndex(function(p){return p.me}),bg=[];
+  // Badges : egalite en tete (groupe) et aucune bonne reponse
+  var mc=(G.pl.filter(function(p){return p.me})[0]||{}).c||0,bg=[];
   var leaders=sorted.filter(function(p){return p.rank===1;}).length;
-  if(sorted.length>1&&me.rank===1)bg.push(leaders===1?'Sé mwen ki win !':'À égalité en tête');
-  if(mc===G.qs.length)bg.push('Kokiy : 100 % !');
+  if(sorted.length>1&&me.rank===1&&leaders>1)bg.push('À égalité en tête');
   if(mc===0)bg.push('Touriste');
-  if(G.cb>=5)bg.push('An Feu ×'+G.cb);
-  if(!bg.length)bg.push('Bien joué !');
   $('bdgs').innerHTML=bg.map(function(b){return '<div class="bdg">'+b+'</div>'}).join('');
   submitScore();
 }
@@ -1294,7 +1280,8 @@ function renderTop(top,fade){
     return '<div class="glb-row'+(me?' me':'')+'"><span class="glb-rk">'+(i+1)+'</span>'+
       '<span class="glb-nm">'+esc(e.name)+'</span><span class="glb-sc">'+e.score+'</span></div>';
   }).join('');
-  var html='<div class="fig-section-lbl">MEILLEURS SCORES · '+esc(G.theme)+'</div>'+rows;
+  // Libelle "Meilleurs scores" : dans la page, a cote de "Supprimer mes scores" (#s-res)
+  var html=rows;
   if(html===G._topHtml)return;
   G._topHtml=html;gt.innerHTML=html;
   if(fade){gt.classList.remove('is-refresh');void gt.offsetWidth;gt.classList.add('is-refresh');}
@@ -1340,64 +1327,10 @@ function doShare(){
   else alert(txt);
 }
 
-// ── DEFI : lien a partager, chacun joue quand il veut (code cree cote serveur) ──
-// Format du lien inchange depuis le debut : /fr/custom-CODE (ou /custom-CODE)
+// Cle de l'univers de la partie (G.theme), Mix par defaut
 function themeSlug(){
   var k=Object.keys(THEMES).find(function(x){return THEMES[x].n===G.theme;});
   return k||'mix';
-}
-function defiLinkFromCode(code){
-  return location.origin+'/fr/custom-'+code;
-}
-function ensureDefiCode(cb){
-  if(G._defiCode&&G._defiFor!==themeSlug())G._defiCode=null;   // lien d'un autre univers
-  if(G._defiCode){cb(G._defiCode);return;}
-  G._defiFor=themeSlug();
-  fetch('/custom',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({theme:themeSlug(),themeName:G.theme})})
-  .then(function(r){return r.json();})
-  .then(function(d){G._defiCode=d.code;cb(d.code);})
-  .catch(function(){G._defiCode='local'+Math.random().toString(36).slice(2,6);cb(G._defiCode);});
-}
-function showDefi(){
-  sfxC();
-  // Retour : l'ecran d'ou l'on vient (resultats, parcours, ou la landing a la meme hauteur)
-  if(G.page!=='s-defi')G._defiFrom={page:G.page,y:window.scrollY};
-  showPage('s-defi');
-  var a=document.getElementById('defi-link');
-  if(a){a.textContent='Génération du lien…';a.removeAttribute('href');}
-  var b=document.getElementById('defi-copy');if(b)b.textContent='Copier';
-  ensureDefiCode(function(code){
-    var url=defiLinkFromCode(code);
-    if(a){a.textContent=url;a.href=url;}
-  });
-}
-// Footer : Defi sur l'univers de la derniere partie jouee ; sans partie, choix de l'univers
-function footerDefi(){
-  if(G._played){G.theme=G._played;showDefi();return;}
-  if(window.SonaraFlow)SonaraFlow.toUnivers({mode:'defi'});
-}
-function defiBack(){
-  var f=G._defiFrom||{page:'landing',y:0};G._defiFrom=null;
-  showPage(f.page&&$(f.page)?f.page:'landing');
-  if(f.y)window.scrollTo(0,f.y);
-}
-function copyDefiLink(){
-  var b=document.getElementById('defi-copy');
-  function ok(){if(b){b.textContent='Copié !';setTimeout(function(){b.textContent='Copier';},2000);}}
-  ensureDefiCode(function(code){
-    var url=defiLinkFromCode(code);
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){prompt('Copie le lien :',url);});}
-    else{var t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok();}catch(e){prompt('Copie le lien :',url);}t.remove();}
-  });
-}
-function shareDefiLink(){
-  ensureDefiCode(function(code){
-    var url=defiLinkFromCode(code);
-    var txt='Rejoins-moi sur Sonara, le blindtest caribéen !\n'+url;
-    if(navigator.share)navigator.share({text:txt,url:url}).catch(function(){});
-    else copyDefiLink();
-  });
 }
 
 // ── Lien d'invitation entrant : /?salle=CODE -> son-nom, puis directement la salle ──
@@ -1423,7 +1356,8 @@ function shareDefiLink(){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 
-// ── Lien partage entrant : /custom-xxxx ou /fr/custom-xxxx -> pre-selectionne l'univers ──
+// ── Ancien lien de Defi : /custom-xxxx ou /fr/custom-xxxx -> accueil, univers preselectionne ──
+// (le mode Defi n'existe plus ; les liens deja envoyes restent valables)
 (function(){
   var m=location.pathname.match(/\/(?:fr\/)?custom-([a-z0-9]{4,12})/i);
   if(!m)return;
@@ -1442,13 +1376,10 @@ function shareDefiLink(){
 // les scripts dans les attributs ──
 (function(){
   var ON={
-    multiTheme:function(a,el){selectMultiTheme(a,el);},
-    soloTheme:function(a){selectSoloTheme(a);},
     page:function(a){showPage(a);},
     leaveHome:function(){leaveRoom();showPage('landing');},
     joinBack:function(){showPage(G.prevPage==='s-parcours'?'s-parcours':'landing');},
-    defiBack:function(){defiBack();},copyDefiLink:function(){copyDefiLink();},shareDefiLink:function(){shareDefiLink();},showDefi:function(){showDefi();},footerDefi:function(){footerDefi();},
-    copyLobbyCode:function(){copyLobbyCode();},createRoom:function(){createRoom();},joinRoom:function(){joinRoom();},
+    createRoom:function(){createRoom();},joinRoom:function(){joinRoom();},
     startMultiGame:function(){startMultiGame();}
   };
   document.addEventListener('click',function(e){
@@ -1485,19 +1416,6 @@ window.addEventListener('load', function(){
   });
 });
 
-// ── COPY LOBBY CODE ─────────────────────────────────────
-function copyLobbyCode(){
-  var code=document.getElementById('lobby-code').textContent.trim();
-  var btn=document.getElementById('btn-copy-code');
-  navigator.clipboard.writeText(code).then(function(){
-    btn.textContent='Copié !';
-    setTimeout(function(){btn.textContent='Copier le code'},1800);
-  }).catch(function(){
-    var ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
-    btn.textContent='Copié !';setTimeout(function(){btn.textContent='Copier le code'},1800);
-  });
-}
-
 // ── MULTIJOUEUR ───────────────────────────────────────
 // Safari iPhone ne joue un son que si l'element audio a deja joue pendant un
 // toucher. On le fait sur le dernier toucher avant la partie : "Creer la
@@ -1523,12 +1441,9 @@ function nameThen(name, field, msgEl, go) {
   });
 }
 
-function selectMultiTheme(key, el) {
-  G_MULTI.theme = key;
-  document.querySelectorAll('#create-theme-grid .tc').forEach(function(c){ c.classList.remove('selected'); });
-  el.classList.add('selected');
-  var btn = document.getElementById('btn-create-room');
-  if(btn){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
+// Univers de la salle a creer (selecteur de l'ecran Creer, ou parcours)
+function selectMultiTheme(key) {
+  if (THEMES[key]) G_MULTI.theme = key;
 }
 
 function createRoom() {
@@ -1745,7 +1660,6 @@ function renderLobbyPlayers(players) {
   var html = players.map(function(p) {
     var me = p.id === G_MULTI.playerId;
     return '<li class="jg-player' + (me ? ' is-me' : '') + '" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '">' +
-      '<span class="sn-avatar' + (me ? '' : ' sn-avatar--d') + '" aria-hidden="true">' + esc(ini(p.name)) + '</span>' +
       '<b>' + esc(p.name) + (me ? ' (toi)' : '') + '</b>' +
       (p.id === G_MULTI.host ? '<em>Hôte</em>' : '') +
       '</li>';

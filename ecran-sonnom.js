@@ -1,10 +1,10 @@
 // ═══════════════════════════════════════════════════════════════
 // SONARA, parcours avant la partie (#s-parcours), etape 2 : "Choisis ton
-// son-nom". Fond du hero de la landing (degrade + grain), carte claire et
-// vinyle de l'univers choisi en decor (data-step="2").
+// pseudo" (son-nom dans le code). Aplat de la couleur de l'univers, carte
+// creme et vinyle de l'univers choisi, etiquette = pochette (data-step="2").
 // La partie n'est pas touchee : le bouton principal passe la main aux
-// fonctions existantes de sonara.js (selectSoloTheme, createRoom,
-// showDefi) avec les memes donnees qu'avant (G.ps, univers).
+// fonctions existantes de sonara.js (selectSoloTheme, createRoom) avec les
+// memes donnees qu'avant (G.ps, univers).
 // Charge apres ecran-univers.js.
 // ═══════════════════════════════════════════════════════════════
 (function(){
@@ -15,10 +15,9 @@
   var flow=F.state, MODES=F.modes, idxOf=F.indexOf;
   var MODE_HELP={
     solo:'',
-    multi:'Tous en même temps, avec un code de salle.',
-    defi:'Un lien à envoyer, chacun joue quand il veut.'
+    multi:'Tous en même temps, avec un code de salle.'
   };
-  var MODE_CTA={solo:'Jouer', multi:'Créer la salle', defi:'Générer le lien'};
+  var MODE_CTA={solo:'Jouer', multi:'Créer la salle'};
   // Exemples de son-nom (placeholder) : neutres, lies a l'univers, jamais un
   // nom d'artiste ou de groupe reel
   var EXEMPLES={
@@ -94,7 +93,6 @@
   // Mode : groupe de boutons radio (clic, fleches du clavier). La description
   // et le lien "code de salle" ont une hauteur reservee : rien ne saute.
   function setMode(m,fromUser){
-    if(m==='entre')m='defi';   // ancien nom interne du Defi
     flow.mode=MODES[m]?m:'solo';
     modeBtns.forEach(function(b){
       var on=b.getAttribute('data-sn-mode')===flow.mode;
@@ -123,29 +121,34 @@
   // Seul retour vers le carrousel : la pastille "Changer"
   chip.addEventListener('click',function(){F.showUnivers();});
 
-  // Invitation : joueurs deja dans la salle (initiale + son-nom)
+  // Invitation : joueurs deja dans la salle, un pseudo par ligne (pilule)
   var guests=$('sn-guests'), guestList=$('sn-guests-list');
   function renderGuests(players){
     guestList.textContent='';
     (players||[]).forEach(function(p){
-      var li=document.createElement('li'), av=document.createElement('span'), b=document.createElement('b');
-      av.className='sn-avatar';av.setAttribute('aria-hidden','true');av.textContent=window.ini?ini(p.name):String(p.name||'?').charAt(0);
-      b.textContent=p.name;li.appendChild(av);li.appendChild(b);guestList.appendChild(li);
+      var li=document.createElement('li'), b=document.createElement('b');
+      b.textContent=p.name;li.appendChild(b);guestList.appendChild(li);
     });
     guests.hidden=!(players&&players.length);
   }
 
   F.showSonnom=function(){
     var u=UNIVERS[idxOf(flow.theme)];
-    chipVy.innerHTML=uvVinyl(u,false,true);
-    // Teinte de l'univers sur la pastille, et grand vinyle qui tourne derriere la carte
+    if(window.uvPrecharger)uvPrecharger(u.slug);   // pochette de l'etiquette (vinyles du parcours et du jeu)
+    // Pastille ronde a la couleur de l'univers (CSS, --pc-u), et vinyle de
+    // l'univers qui tourne, etiquette = pochette de l'univers
+    chipVy.textContent='';
     form.style.setProperty('--pc-u',u.couleur);
-    deco.innerHTML=uvVinyl(u,true,true);
+    // Fond sous les zones sures et barre du navigateur (cadre.css, cadre.js)
+    document.documentElement.style.setProperty('--pc-ubg',u.couleur);
+    deco.innerHTML=uvVinyl(u,true,false);
+    deco.firstChild.classList.add('vy--grand');   // etiquette pochette grand format (jeu.css)
+    if(window.uvPhase)uvPhase(deco);
     chipName.textContent=u.nom;
     chip.setAttribute('aria-label','Univers choisi : '+u.nom+'. Changer d\'univers');
-    // Univers impose par un lien de defi recu
+    // Univers impose par un ancien lien partage (/custom-xxxx)
     uNote.hidden=!flow.shared;
-    if(flow.shared)uNote.textContent='Univers du défi reçu : '+u.nom+'. Tu peux en changer.';
+    if(flow.shared)uNote.textContent='Univers du lien reçu : '+u.nom+'. Tu peux en changer.';
     // Lien d'invitation : univers et mode fixes par la salle, on ne demande que le son-nom
     var inv=!!flow.invite, info=inv&&flow.inviteInfo||{};
     scr.classList.toggle('pc-invite',inv);
@@ -226,14 +229,8 @@
     if(flow.mode==='multi'){
       // Salle creee directement avec cet univers et ce son-nom
       ['multi-pseudo','join-pseudo'].forEach(function(id){var el=$(id);if(el){el.value=name;el.style.borderColor='';}});
-      var card=document.querySelector('#create-theme-grid .t-'+key);
-      if(card)selectMultiTheme(key,card);
+      selectMultiTheme(key);
       createRoom();
-    }else if(flow.mode==='defi'){
-      // Le lien partage porte l'univers de G.theme (voir themeSlug)
-      if(G.theme!==THEMES[key].n)G._defiCode=null;
-      G.theme=THEMES[key].n;
-      showDefi();
     }else{
       selectSoloTheme(key);
     }

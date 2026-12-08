@@ -25,7 +25,7 @@
   --uv-cy:50%;                               /* hauteur du centre du vinyle (accueil : calculee, univers.js) */
   /* plein ecran sous le header : le titre et le compteur restent visibles */
   position:relative;height:calc(100vh - var(--hd-h));min-height:560px;overflow:hidden;
-  background:var(--neb-black);color:#fff;
+  background:var(--ink);color:#fff;
   font-family:var(--f-text);
 }
 /* Aplat de l'univers : se retracte en cercle a l'ouverture (clip-path) */
@@ -94,7 +94,7 @@
 .uv-ui > *{pointer-events:auto}
 .uv-arrow{
   position:absolute;top:var(--uv-cy);margin-top:-28px;width:56px;height:56px;border-radius:50%;
-  border:none;background:var(--neb-black);color:#fff;cursor:pointer;
+  border:none;background:var(--ink);color:#fff;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   transition:background-color .25s ease, transform .25s ease;
 }
@@ -126,7 +126,7 @@
 .uv-count span{font-size:16px;color:rgba(255,255,255,.75)}
 .uv-discover{
   position:absolute;left:50%;top:calc(var(--uv-cy) + var(--uv-d) / 2 + 28px);transform:translateX(-50%);
-  background:var(--neb-black);color:#fff;
+  background:var(--ink);color:#fff;
 }
 .uv-discover:hover{background:#fff;color:var(--neb-black);transform:translate(-50%,-2px)}
 

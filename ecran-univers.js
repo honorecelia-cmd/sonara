@@ -11,12 +11,12 @@
   if(!scr||typeof uvCarrousel==='undefined')return;
   var $=function(id){return document.getElementById(id);};
   var N=UNIVERS.length;
-  var MODES={solo:'Solo',multi:'Entre proches',defi:'Défi'};
+  var MODES={solo:'Solo',multi:'Entre proches'};
 
   // Etat du parcours en cours
-  // theme : slug de l'univers ; mode : solo, multi ou defi ;
+  // theme : slug de l'univers ; mode : solo ou multi ;
   // preset : mode deja choisi ailleurs (menu Mode de la landing) ;
-  // shared : univers impose par un lien de Defi recu
+  // shared : univers impose par un ancien lien partage (/custom-xxxx)
   var flow={theme:null, mode:'solo', preset:null, shared:false};
 
   function idxOf(slug){for(var k=0;k<N;k++)if(UNIVERS[k].slug===slug)return k;return 0;}
@@ -32,6 +32,32 @@
     onSide:function(u,dir){car.go(dir);},
     active:function(){return onScreen('s-parcours')&&scr.getAttribute('data-step')==='1';}
   });
+  // ── Telephone (moins de 600px) : vinyle agrandi (80 % de la largeur) ──
+  // Groupe nom + vinyle + bouton centre entre le titre et les pastilles, ecarts
+  // egaux (au moins 12px) ; si la place manque, le vinyle retrecit (140px au
+  // moins). Le nom garde ses regles (univers.js, paintGiant) ; on compte sa
+  // taille maximale (la meme pour tous les univers : aucun saut de l'un a
+  // l'autre). Il depasse au-dessus du disque de 72 % de sa boite (univers.css).
+  var uvEl=$('pc-uv'), small=window.matchMedia('(max-width:599px)');
+  function fitStep1(){
+    if(!small.matches){uvEl.style.removeProperty('--uv-d');uvEl.style.removeProperty('--uv-cy');return;}
+    if(!onScreen('s-parcours')||scr.getAttribute('data-step')!=='1')return;
+    var head=document.querySelector('.pc-head--1'), tabs=uvEl.querySelector('.uv-tabs'), cta=uvEl.querySelector('.uv-discover');
+    if(!head||!tabs||!cta)return;
+    var sec=uvEl.getBoundingClientRect(), W=uvEl.clientWidth;
+    var top=head.getBoundingClientRect().bottom-sec.top, bottom=tabs.getBoundingClientRect().top-sec.top;
+    var cap=Math.min(W*.22,window.innerHeight*.11);   // taille maximale du nom (paintGiant)
+    var above=cap*.85*.72, below=10+cta.offsetHeight, edge=12;
+    var D=Math.max(140,Math.min(W*.8,bottom-top-2*edge-above-below));
+    var free=bottom-top-(above+D+below);
+    uvEl.style.setProperty('--uv-d',D.toFixed(1)+'px');
+    uvEl.style.setProperty('--uv-cy',(top+Math.max(0,free)/2+above+D/2).toFixed(1)+'px');
+  }
+  window.addEventListener('resize',fitStep1);
+  if(small.addEventListener)small.addEventListener('change',fitStep1);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitStep1);
+  new MutationObserver(fitStep1).observe(scr,{attributes:true,attributeFilter:['class','data-step']});
+
   $('pc-home').addEventListener('click',function(){
     // Choix pour le groupe abandonne : retour aux resultats
     if(flow.group){var g=flow.group;endGroup();g.cancel();return;}
@@ -89,11 +115,10 @@
     // Mode ; opts.theme : univers affiche dans la section 03 (preselection).
     toUnivers:function(opts){
       flow.invite=null;endGroup();
-      if(opts&&opts.mode==='entre')opts.mode='defi';   // ancien nom interne du Defi
       flow.preset=opts&&MODES[opts.mode]?opts.mode:null;
       flow.mode=flow.preset||'solo';
       flow.proches=!!(opts&&opts.proches);   // "Jouer avec mes proches" : mode deja dit par le bouton
-      // Lien de Defi recu : l'univers est deja choisi
+      // Ancien lien partage (/custom-xxxx) : l'univers est deja choisi
       if(window.G&&G._sharedTheme&&THEMES[G._sharedTheme]&&SonaraFlow.showSonnom){
         flow.theme=G._sharedTheme;flow.shared=true;
         SonaraFlow.showSonnom();

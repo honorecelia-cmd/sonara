@@ -50,7 +50,7 @@
   var MSG={
     longueur:'2 à 16 caractères.',
     caracteres:'Lettres, chiffres, espaces et - \' . _ seulement.',
-    refuse:'Ce son-nom n\'est pas accepté. Choisis-en un autre.'
+    refuse:'Ce pseudo n\'est pas accepté. Choisis-en un autre.'
   };
   function checkName(name){
     name=String(name||'');
@@ -64,7 +64,7 @@
   function cached(name){return cache[String(name||'')]||null;}
 
   // ── Mention et case sous un champ son-nom ──
-  var NOTE='Ton son-nom peut apparaître dans le classement public. Évite d\'utiliser ton vrai nom.';
+  var NOTE='Ton pseudo peut apparaître dans le classement public. Évite d\'utiliser ton vrai nom.';
   var uid=0;
   function mount(after){
     if(!after||!after.parentNode)return;
