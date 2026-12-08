@@ -157,6 +157,18 @@ try {
     });
     if (!missing) ok(m[1] + ' : ' + list.length + ' extraits presents');
   }
+  // Morceaux mis de cote (BOUYON_A_VENIR, sonara.js) : hors des univers, mais
+  // leurs fichiers restent dans audio/ et doivent exister
+  const bouy = jsSrc.match(/\nvar BOUYON_A_VENIR = \[([\s\S]*?)\n\];/);
+  if (bouy) {
+    const list = [...bouy[1].matchAll(/preview:'\/audio\/([^']+)'/g)].map((x) => x[1]);
+    let missing = 0;
+    list.forEach((f) => {
+      refs.add(f);
+      if (!fs.existsSync(path.join(dir, f))) { fail('BOUYON_A_VENIR : extrait manquant audio/' + f); missing++; }
+    });
+    if (!missing) ok('BOUYON_A_VENIR (mis de cote) : ' + list.length + ' extraits presents');
+  }
   const orph = [...files].filter((f) => !refs.has(f));
   const nouveaux = orph.filter((f) => !ORPHELINS_CONNUS.includes(f));
   nouveaux.forEach((f) => fail('fichier orphelin (dans aucune liste de THEMES) : audio/' + f));

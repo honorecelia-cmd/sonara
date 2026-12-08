@@ -13,7 +13,6 @@ Source : `sonara-morceaux-denery (1).xlsx` (feuilles « tous » et « Nouveaux D
 | Reggae | Mavado – Come into my room | Mavado ft Stacious & Stephen "Di Genius" McGregor (vérifier la version) |
 | Soca | Problem Child – Holiday | Problem Child ft Jus Jay King & Nelieux (vérifier la version) |
 | Soca | Sugar Daddy – Sweet soca | Sugar Daddy ft Dedi ; titre « Sweet Soca Music » |
-| Shatta | Meryl ft Blackboy – Click | Univers : Dennery Segment |
 | Shatta | Mikado – Applaudissement | Natoxie ft TKD |
 | Rap | Booba ft Pichon ft Gato da bato – GM | Booba ft Evil P & Gato |
 | Dennery Segment | Subance ft Uncle Ellis – Back bend (remix) | Subance seul, ou Mighty & Subance |
@@ -24,8 +23,8 @@ Source : `sonara-morceaux-denery (1).xlsx` (feuilles « tous » et « Nouveaux D
 
 | Univers | Crédit actuel | Remarque |
 |---|---|---|
-| Dancehall | Magic ft Magic – Poumpoumbambam | Titre et artiste introuvables |
-| Dancehall | Magic ft Magic – Lecococo | Titre et artiste introuvables |
+| Shatta | Magic ft Magic – Poumpoumbambam | Titre et artiste introuvables |
+| Shatta | Magic ft Magic – Lecococo | Titre et artiste introuvables |
 | Soca | Olakira – In my Maserati | Afrobeats (Nigeria) : à retirer ou à garder |
 | Soca | Mr. Vegas – Congrats Te Amo | Introuvable ; « Te Amo » de Mr. Vegas ft Yaksta & Topo La Maskara |
 | Shatta | QLM – Comme à la maison | Meryl a un « Comme à la maison » (2020) |
