@@ -657,14 +657,16 @@ html.jg-lock,html.jg-lock body{overflow:hidden;overscroll-behavior:none;height:v
   }
   #s-game .qsc .jg-media,#s-game .rvsc .jg-media{margin:0;justify-content:center}
   #s-game .qsc .jg-cover,#s-game .rvsc .jg-cover{width:min(100%, var(--jg-vy))}
-  /* Chargement, compte a rebours, pause : titre puis case du chiffre (52 px,
-     vide au chargement et a la pause), groupe centre sur le centre du vinyle ;
-     le titre est au meme endroit sur les trois ecrans */
-  :is(#s-game,#s-load) .jg-cd:is(.on,.jg-cd--load){grid-template-rows:1fr auto 52px 1fr}
+  /* Chargement, compte a rebours, pause : titre puis case du grand chiffre
+     (1,1 fois sa taille, vide au chargement et a la pause), groupe centre sur
+     le centre du vinyle et centre dans la colonne de droite ; le titre est au
+     meme endroit sur les trois ecrans */
+  :is(#s-game,#s-load) .jg-cd:is(.on,.jg-cd--load){--jg-cdn:clamp(88px, 16vh, 150px);grid-template-rows:1fr auto calc(var(--jg-cdn) * 1.1 + 10px) 1fr}
   :is(#s-game,#s-load) .jg-cd-vy{grid-column:1;grid-row:1 / -1;justify-self:center;align-self:center;margin:0;width:calc(var(--jg-vy) / .86)}
-  :is(#s-game,#s-load) .jg-cd-t{grid-column:2;grid-row:2;align-self:end;margin:0;font-size:40px}
-  #s-game #cds .jg-cd-n{grid-column:2;grid-row:3;align-self:start;height:40px;margin:10px 0 0}
-  #s-load .jg-cd-th.jg-cd-msg{grid-column:2;grid-row:3;align-self:start;margin:10px 0 0}
+  :is(#s-game,#s-load) .jg-cd-t{grid-column:2;grid-row:2;align-self:end;margin:0;font-size:40px;text-align:center}
+  #s-game #cds .jg-cd-n{grid-column:2;grid-row:3;align-self:start;display:flex;align-items:center;justify-content:center;height:calc(var(--jg-cdn) * 1.1);margin:10px 0 0}
+  #s-game #cds .cdn{font-size:var(--jg-cdn);line-height:1;white-space:nowrap}
+  #s-load .jg-cd-th.jg-cd-msg{grid-column:2;grid-row:3;align-self:start;margin:10px 0 0;text-align:center}
   #s-game .qsc .jg-panel{margin-top:0;gap:0}
   #s-game .panch{margin-top:28px}
   #s-game .jg-q{font-size:40px}
