@@ -880,6 +880,28 @@ function lev(a,b){
   for(var i=1;i<=m;i++)for(var j=1;j<=n;j++)dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
   return dp[m][n];
 }
+// Ordre des mots libre : apres normalize (mot par mot), la saisie doit avoir
+// autant de mots que la reponse ; chaque mot saisi est associe a un mot
+// different de la reponse, au mieux, et la somme des fautes doit rester dans
+// la tolerance deja utilisee pour ce champ (tol). Comparer mot par mot evite
+// qu'un mot sans rapport ressemble a des lettres de plusieurs mots colles.
+// Ne joue que si la reponse a au moins deux mots.
+function mots(s){
+  return s.trim().split(/\s+/).map(normalize).filter(Boolean);
+}
+function memesMots(s,ref,tol){
+  var a=mots(s),b=mots(ref);
+  if(b.length<2||a.length!==b.length)return false;
+  var best=tol+1,pris=[];
+  (function associer(i,somme){
+    if(somme>=best)return;
+    if(i===a.length){best=somme;return;}
+    for(var j=0;j<b.length;j++)if(!pris[j]){
+      pris[j]=1;associer(i+1,somme+lev(a[i],b[j]));pris[j]=0;
+    }
+  })(0,0);
+  return best<=tol;
+}
 function isClose(v,ref){
   if(!v.trim())return false;
   var tol=Math.min(5,Math.floor(ref.length/3));
@@ -890,7 +912,8 @@ function isClose(v,ref){
 // aux fautes que pour le titre (calculee sur la longueur de chaque reference)
 function titleOk(s,q){
   return [q.t].concat(q.ta||[]).some(function(ref){
-    return lev(s,ref)<=Math.max(2,Math.min(4,Math.floor(ref.length/4)));
+    var tol=Math.max(2,Math.min(4,Math.floor(ref.length/4)));
+    return lev(s,ref)<=tol||memesMots(s,ref,tol);
   });
 }
 // Artistes d'un credit : separes par « ft », « feat » (mots entiers), « & »
@@ -909,7 +932,7 @@ var ARTISTES_ALIAS={
 function aliasOk(v,a){
   var noms=[a].concat(ARTISTES_SEP.test(a)?splitArtists(a):[]);
   return noms.some(function(n){
-    return (ARTISTES_ALIAS[n]||[]).some(function(x){return lev(v,x)<=Math.max(2,Math.min(4,Math.floor(x.length/4)));});
+    return (ARTISTES_ALIAS[n]||[]).some(function(x){var tol=Math.max(2,Math.min(4,Math.floor(x.length/4)));return lev(v,x)<=tol||memesMots(v,x,tol);});
   });
 }
 function tryGuess(v,byUser){
@@ -920,12 +943,13 @@ function tryGuess(v,byUser){
   var vNorm=normalize(v);
 
   // ── Match artiste (Levenshtein) ──
-  var matchA=!G.foundA&&lev(v,q.a)<=tolA;
+  var matchA=!G.foundA&&(lev(v,q.a)<=tolA||memesMots(v,q.a,tolA));
   // Plusieurs artistes credites (ft, feat, &, virgule) : un seul suffit
   if(!matchA&&!G.foundA&&ARTISTES_SEP.test(q.a)){
     var artists=splitArtists(q.a);
     matchA=artists.some(function(art){
-      return art.length>1&&lev(v,art)<=Math.max(2,Math.min(4,Math.floor(art.length/4)));
+      var tol=Math.max(2,Math.min(4,Math.floor(art.length/4)));
+      return art.length>1&&(lev(v,art)<=tol||memesMots(v,art,tol));
     });
   }
   if(!matchA&&!G.foundA)matchA=aliasOk(v,q.a);
@@ -941,18 +965,18 @@ function tryGuess(v,byUser){
     for(var sp=1;sp<words.length;sp++){
       var part1 = words.slice(0,sp).join(' ');
       var part2 = words.slice(sp).join(' ');
-      var p1matchA = lev(part1,q.a)<=Math.max(2,Math.min(4,Math.floor(q.a.length/4)));
+      var p1matchA = lev(part1,q.a)<=tolA||memesMots(part1,q.a,tolA);
       var p1matchT = titleOk(part1,q);
-      var p2matchA = lev(part2,q.a)<=Math.max(2,Math.min(4,Math.floor(q.a.length/4)));
+      var p2matchA = lev(part2,q.a)<=tolA||memesMots(part2,q.a,tolA);
       var p2matchT = titleOk(part2,q);
       // Aussi vérifier avec les artistes feat
       if(!p1matchA&&ARTISTES_SEP.test(q.a)){
         var arts=splitArtists(q.a);
-        p1matchA=arts.some(function(a){return a.length>1&&lev(part1,a)<=Math.max(2,Math.floor(a.length/4));});
+        p1matchA=arts.some(function(a){var tol=Math.max(2,Math.floor(a.length/4));return a.length>1&&(lev(part1,a)<=tol||memesMots(part1,a,tol));});
       }
       if(!p2matchA&&ARTISTES_SEP.test(q.a)){
         var arts=splitArtists(q.a);
-        p2matchA=arts.some(function(a){return a.length>1&&lev(part2,a)<=Math.max(2,Math.floor(a.length/4));});
+        p2matchA=arts.some(function(a){var tol=Math.max(2,Math.floor(a.length/4));return a.length>1&&(lev(part2,a)<=tol||memesMots(part2,a,tol));});
       }
       if(!p1matchA)p1matchA=aliasOk(part1,q.a);
       if(!p2matchA)p2matchA=aliasOk(part2,q.a);
