@@ -387,7 +387,7 @@ function showPage(id){
   if(G.page!==id)G.prevPage=G.page;
   G.page=id;
   window.scrollTo(0,0);
-  if(id==='s-game'||id==='s-load'||id==='s-res') history.pushState(null,'','#'+id);
+  if(id==='s-game'||id==='s-load'||id==='s-res') history.pushState(null,'',location.pathname);   // entree tampon, adresse propre
 }
 function notif(txt){
   var el=document.createElement('div');el.className='notif';el.textContent=txt;document.body.appendChild(el);
@@ -503,7 +503,7 @@ function launchFromModal(btn) {
   G.theme = t.n; G.ic = t.ic; G.dq = t.dq;
   G.gmode = gmode; G.amode = gmode;
   // Fermer la modal
-  history.pushState(null,'','#s-load');
+  history.pushState(null,'',location.pathname);
   showPage('s-load');
   $('ldt').textContent = 'Prépare tes oreilles…';
   $('lds').textContent = 'Univers '+t.n;
@@ -1324,7 +1324,7 @@ function doHome(){
   document.querySelectorAll('.page').forEach(function(p){p.style.display='none'});
   document.querySelectorAll('.modal-bg').forEach(function(m){m.classList.remove('open');m.style.display=''});
   document.getElementById('landing').style.display='flex';
-  history.pushState(null,'','#landing');
+  history.pushState(null,'',location.pathname);
   G.page='landing';
 }
 function doShare(){
