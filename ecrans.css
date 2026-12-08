@@ -371,6 +371,14 @@
   /* Groupe nombreux : le classement defile dans sa colonne */
   .rs-rows{max-height:calc(100vh - 410px);max-height:calc(100dvh - 410px);overflow-y:auto;overscroll-behavior:contain}
 }
+/* Tablette et ordinateur : le bloc est centre verticalement sous l'en-tete ;
+   plus haut que la fenetre, il part du haut et la page defile */
+@media (min-width:768px){
+  #s-res .rs-main{margin-top:auto;margin-bottom:auto}
+}
+@media (min-width:1100px){
+  #s-res .rs-main{padding-top:48px}
+}
 @media (max-width:359px){
   .rs-btn{font-size:14px;padding:0 8px}
 }
