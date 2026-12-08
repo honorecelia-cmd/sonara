@@ -459,16 +459,11 @@ function handleRequest(req, res) {
     return;
   }
 
-  // ── Lien de Defi : creer / resoudre ──
+  // ── Lien de Defi : le mode n'existe plus, on ne peut plus en creer ──
+  // Les anciens liens restent resolus (GET ci-dessous) et purges 12 mois
+  // apres leur derniere utilisation (purgeLinks).
   if (p.pathname === '/custom' && req.method === 'POST') {
-    if (limited(req, 'defi')) { tooMany(res); return; }
-    readBody(req, function (err, data) {
-      if (err) { sendJson(res, 400, {}); return; }
-      const code = genCustomCode();
-      store.data.customLinks[code] = { theme: slug(data.theme), themeName: String(data.themeName || '').slice(0, 40), at: Date.now() };
-      store.save();
-      sendJson(res, 200, { code: code });
-    });
+    sendJson(res, 410, { error: 'gone' });
     return;
   }
   if (p.pathname.indexOf('/custom/') === 0 && req.method === 'GET') {
