@@ -156,7 +156,20 @@
   function ldsMsg(){var t=lds.textContent;lds.classList.toggle('jg-cd-msg',!!t&&t.indexOf('Univers ')!==0);}
   new MutationObserver(ldsMsg).observe(lds,{childList:true,characterData:true,subtree:true});
   ldsMsg();
+  // Sortie du compte a rebours : pendant les 600 ms de "Top !" (sonara.js,
+  // doCD), l'anneau et les textes s'effacent sur les 300 dernieres ms ; la
+  // manche part au meme instant qu'avant. Le vinyle ne s'efface jamais.
+  var cdFades=[];
+  function cdCancel(){cdFades.forEach(function(a){a.cancel();});cdFades=[];}
+  new MutationObserver(function(){
+    if($('cdn').textContent!=='Top !'||reduce.matches||!$('cds').classList.contains('on'))return;
+    cdCancel();
+    [].forEach.call($('cds').querySelectorAll('.jg-cd-ring,.jg-cd-th,.jg-cd-t,#cdn'),function(n){
+      cdFades.push(n.animate([{opacity:1},{opacity:0}],{duration:300,delay:300,easing:'ease-in',fill:'forwards'}));
+    });
+  }).observe($('cdn'),{childList:true,characterData:true,subtree:true});
   function runCd(box,ms){
+    if(box.id==='cds')cdCancel();   // nouveau compte a rebours : aucun fondu fige
     var continued=fromLoad&&box.id==='cds';fromLoad=false;
     paintBg();prepare();
     var vy=bigVinyl(box.querySelector('.jg-cd-disc'),trackUniv(G.cq));
@@ -188,6 +201,9 @@
   // moment ou sonara.js passe la puce a "trouve", depuis le debut de la manche (G._t0)
   var foundAt={};
   onClass(qsc,'on',function(){
+    // Contenu de la manche (titre, temps, pastilles, champ) en fondu ; le
+    // vinyle et l'en-tete restent tels quels
+    if(!reduce.matches)qsc.querySelector('.jg-panel').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
     roundStart=G.sc;foundAt={};
     paintBg();   // aussi jg-multi : classement et scores en direct
     var u=trackUniv(G.cq);
