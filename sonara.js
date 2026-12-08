@@ -463,12 +463,17 @@ document.addEventListener('click', function(e) {
   if(e.target.id==='btn-load-back') { doHome(); return; }
 });
 
+// Focus donne par le code (hors geste) : sur iOS il laisse le champ actif
+// sans clavier, et le toucher suivant ne l'ouvre plus ; on ne le fait pas.
+// Ordinateur et Android : inchange.
+var IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function autoFocus(el){if(el&&!IS_IOS)el.focus({preventScroll:true});}
 // Fleche et touche Entree (formulaire) : meme envoi ; le champ garde le focus,
 // le clavier reste ouvert entre deux essais
 $('ani-form').addEventListener('submit', function(e){
   e.preventDefault();
   freeSubmit();
-  var ani=$('ani');if(!ani.disabled)ani.focus({preventScroll:true});
+  var ani=$('ani');if(!ani.disabled)autoFocus(ani);
 });
 // Toucher la fleche ne retire pas le focus du champ (sinon le clavier se ferme) :
 // au doigt, on annule le toucher (focus garde) et on envoie nous-memes ;
@@ -764,7 +769,7 @@ function doQ(){
     G._questionActive=true;G._t0=Date.now();   // debut reel du temps (affichage de la revelation)
     if(G._pendingReveal){G._pendingReveal=false;G._revealed=true;doReveal();return;}
     if(G.amode==='qcm')renderQCM(G.opts,false);
-    else setTimeout(function(){ani.focus({preventScroll:true})},200);
+    else setTimeout(function(){autoFocus(ani)},200);
     G.ti=setInterval(function(){
       G.tl--;uTm(G.tl,dur);
       if(G.tl<=5&&G.tl>0)sfxBp();
@@ -978,7 +983,7 @@ function tryGuess(v,byUser){
     if(G.foundT){var mec=G.pl.filter(function(p){return p.me})[0];if(mec)mec.c=(mec.c||0)+1;}
     updateFoundScore('artist');
     // Vider le champ pour retaper le titre
-    if(byUser&&!G.foundT){var ani=$('ani');ani.value='';ani.placeholder='Maintenant le titre';ani.focus({preventScroll:true});}
+    if(byUser&&!G.foundT){var ani=$('ani');ani.value='';ani.placeholder='Maintenant le titre';autoFocus(ani);}
   } else if(matchT){
     G.foundT=true;
     addChatMsg('Tu as trouvé le titre, maintenant l\'artiste !','found');
@@ -987,7 +992,7 @@ function tryGuess(v,byUser){
     if(G.foundA){var mec=G.pl.filter(function(p){return p.me})[0];if(mec)mec.c=(mec.c||0)+1;}
     updateFoundScore('title');
     // Vider le champ pour retaper l'artiste
-    if(byUser&&!G.foundA){var ani=$('ani');ani.value='';ani.placeholder='Maintenant l\'artiste';ani.focus({preventScroll:true});}
+    if(byUser&&!G.foundA){var ani=$('ani');ani.value='';ani.placeholder='Maintenant l\'artiste';autoFocus(ani);}
   } else if(closeA||closeT){
     addChatMsg('"'+v+'" est proche de la bonne réponse !','close');
   } else if(byUser&&v.trim().length>2){

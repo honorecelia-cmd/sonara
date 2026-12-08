@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "check": "node --check server.js && node --check sonara.js && node scripts/check-assets.js",
+    "check": "node --check server.js && node --check sonara.js && node --check ecran-jeu.js && node --check ecran-resultats.js && node --check ecran-univers.js && node --check univers.js && node scripts/check-assets.js",
     "prestart": "npm run check",
     "start": "node server.js"
   },

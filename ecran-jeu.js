@@ -343,7 +343,7 @@
   // reste stable 120 ms, par une transition courte (jeu.css, .jg-kb-adj).
   var vv=window.visualViewport, ani=$('ani'), root=document.documentElement;
   var phone=window.matchMedia('(pointer:coarse) and (max-width:767px)');
-  var KEY='sonara-vvh', typing=false, curH=0, seenKb=false, settle=0, adjT=0, closing=false, closeT=0, grow=false, gotFocus=false;
+  var KEY='sonara-vvh', typing=false, curH=0, seenKb=false, settle=0, adjT=0, closing=false, closeT=0, grow=false;
   function stored(){try{var v=+window.sessionStorage.getItem(KEY);return v>200?v:0;}catch(e){return 0;}}
   function remember(h){try{window.sessionStorage.setItem(KEY,String(h));}catch(e){}}
   function estimate(){return stored()||Math.round(window.innerHeight*.53);}
@@ -378,7 +378,7 @@
   function enter(){
     if(typing||!phone.matches||!playable())return;
     refH();
-    typing=true;seenKb=kbOpen();gotFocus=document.activeElement===ani;
+    typing=true;seenKb=kbOpen();
     var h=seenKb?Math.round(vv.height):estimate();
     flip(function(){
       game.classList.add('jg-typing');root.classList.add('jg-lock');
@@ -427,12 +427,33 @@
     grow=false;clearTimeout(settle);settle=setTimeout(settled,120);
   }
   if(vv){vv.addEventListener('resize',onViewport);vv.addEventListener('scroll',onViewport);}
-  // Toucher du champ : disposition compacte avant l'ouverture du clavier
-  ani.addEventListener('pointerdown',function(){
+  // Toucher du champ (tout le formulaire, hors fleche) : le focus est donne a
+  // la levee du doigt, dans le geste (le clavier s'ouvre a coup sur), puis la
+  // disposition compacte, dans la meme tache. Rien ne bouge avant la levee du
+  // doigt : iOS place le focus la ou le doigt se leve. Toucher annule ou
+  // deplace de 10 px ou plus : rien.
+  var form=$('ani-form'), tap=null;
+  form.addEventListener('touchstart',function(e){
+    tap=null;
+    if(!phone.matches||!playable()||e.touches.length!==1)return;
+    if(e.target.closest&&e.target.closest('#vbtn'))return;
+    tap={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  },{passive:true});
+  form.addEventListener('touchmove',function(e){
+    if(tap&&(Math.abs(e.touches[0].clientX-tap.x)>=10||Math.abs(e.touches[0].clientY-tap.y)>=10))tap=null;
+  },{passive:true});
+  form.addEventListener('touchcancel',function(){tap=null;});
+  form.addEventListener('touchend',function(e){
+    var s=tap, t=e.changedTouches[0];tap=null;
+    if(!s||!t||!phone.matches||!playable())return;
+    if(Math.abs(t.clientX-s.x)>=10||Math.abs(t.clientY-s.y)>=10)return;
+    // Clavier deja ouvert sur le champ : toucher natif (placement du curseur)
+    if(document.activeElement===ani&&kbOpen()){enter();return;}
+    e.preventDefault();
+    if(document.activeElement===ani)ani.blur();   // champ actif sans clavier : on refait le focus dans le geste
+    ani.focus({preventScroll:true});
     enter();
-    // Toucher sans focus (glissement, toucher annule) : retour a la disposition normale
-    setTimeout(function(){if(typing&&!gotFocus&&document.activeElement!==ani)exit();},700);
-  });
+  },{passive:false});
   ani.addEventListener('focus',function(){if(kbOpen())enter();});
   // Champ quitte : la disposition ne change qu'une fois le clavier ferme (sinon le
   // champ redescendrait derriere le clavier qui descend) ; 900 ms au plus
@@ -442,7 +463,7 @@
     else exit();
   }
   ani.addEventListener('blur',function(){setTimeout(leave,0);});
-  ani.addEventListener('focus',function(){gotFocus=true;if(closing){closing=false;clearTimeout(closeT);}});
+  ani.addEventListener('focus',function(){if(closing){closing=false;clearTimeout(closeT);}});
   window.addEventListener('scroll',function(){if(typing&&(window.scrollY||window.scrollX))window.scrollTo(0,0);});
   // Navigateur sans overflow:clip : le conteneur ne garde aucun defilement
   game.addEventListener('scroll',function(){if(game.scrollTop)game.scrollTop=0;});
