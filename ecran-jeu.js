@@ -150,6 +150,12 @@
       fromLoad=true;
     }
   }).observe(load,{attributes:true,attributeFilter:['class']});
+  // #lds (sonara.js) : "Univers X" double l'en-tete et reste masque ; les
+  // messages (connexion lente, extraits de secours) s'affichent sous le titre
+  var lds=$('lds');
+  function ldsMsg(){var t=lds.textContent;lds.classList.toggle('jg-cd-msg',!!t&&t.indexOf('Univers ')!==0);}
+  new MutationObserver(ldsMsg).observe(lds,{childList:true,characterData:true,subtree:true});
+  ldsMsg();
   function runCd(box,ms){
     var continued=fromLoad&&box.id==='cds';fromLoad=false;
     paintBg();prepare();
