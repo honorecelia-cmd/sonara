@@ -350,16 +350,57 @@
   // champ s'il serait cache. Pendant la saisie, #s-game devient un conteneur
   // fixe a la hauteur de la zone visible (disposition compacte, jeu.css,
   // .jg-typing) ; html et body ne defilent plus.
-  // Sans a-coups : on passe en disposition compacte des le toucher du champ,
-  // AVANT que le clavier monte, avec une hauteur estimee (derniere hauteur
-  // mesuree, sinon 53 % de la fenetre) : le champ est deja au-dessus du futur
-  // clavier, Safari n'a pas a decaler la page. Une seule transition (200 ms)
-  // de l'ancienne place a la nouvelle, a l'entree comme a la sortie. Ensuite,
-  // la hauteur reelle n'est appliquee que si elle differe de 8px au moins et
-  // reste stable 120 ms, par une transition courte (jeu.css, .jg-kb-adj).
+  // Le toucher du champ reste natif (le navigateur donne le focus et ouvre le
+  // clavier) ; la disposition compacte arrive au focus, toucher fini, avec une
+  // hauteur estimee (derniere hauteur mesuree, sinon 53 % de la fenetre). Une
+  // seule transition (200 ms) de l'ancienne place a la nouvelle, a l'entree
+  // comme a la sortie. Ensuite, la hauteur reelle n'est appliquee que si elle
+  // differe de 8px au moins et reste stable 120 ms (jeu.css, .jg-kb-adj).
+  // Clavier toujours ferme 1200 ms apres l'entree : retour a la disposition
+  // normale, le toucher suivant refait un essai.
   var vv=window.visualViewport, ani=$('ani'), root=document.documentElement;
   var phone=window.matchMedia('(pointer:coarse) and (max-width:767px)');
   var KEY='sonara-vvh', typing=false, curH=0, seenKb=false, settle=0, adjT=0, closing=false, closeT=0, grow=false;
+  var tapAt=-1e9, noKbT=0, leaveT=0;
+  // ── Journal de diagnostic du clavier : seulement avec ?kbdebug=1 (garde pour
+  // la session). Sans ce parametre : rien n'est cree ni ecrit ──
+  var DBG=(function(){try{
+    if(/[?&]kbdebug=1(&|$)/.test(location.search))window.sessionStorage.setItem('sonara-kbdebug','1');
+    return window.sessionStorage.getItem('sonara-kbdebug')==='1';
+  }catch(e){return false;}})();
+  var journal=[], jText=null;
+  function log(ev,info){
+    if(!DBG)return;
+    var a=document.activeElement, ald=$('ald');
+    journal.push(Math.round(performance.now())+' ms | '+ev+(info?' ('+info+')':'')+' | kbOpen '+kbOpen()+' | vv '+(vv?Math.round(vv.height):'-')+
+      ' | innerH '+window.innerHeight+' | disabled '+ani.disabled+' | actif '+(a&&(a.id||a.tagName))+' | hasFocus '+document.hasFocus()+
+      ' | manche '+(window.G&&G.cq!=null?G.cq+1:'-')+' | chargement '+(!!ald&&ald.classList.contains('on'))+' | compact '+typing);
+    if(journal.length>80)journal.shift();
+    if(jText&&jText.parentNode.style.display!=='none')jText.value=journal.join('\n');
+  }
+  if(DBG){
+    var css=function(el,o){for(var k in o)el.style[k]=o[k];return el;};
+    var pill={border:'none',borderRadius:'999px',background:'var(--cream)',color:'var(--ink)',fontFamily:'var(--f-text)',fontSize:'12px',fontWeight:'600',padding:'6px 12px',cursor:'pointer'};
+    var jBtn=css(document.createElement('button'),Object.assign({position:'fixed',top:'calc(env(safe-area-inset-top) + 8px)',left:'50%',transform:'translateX(-50%)',zIndex:'9999',opacity:'.85'},pill));
+    jBtn.type='button';jBtn.textContent='Journal';
+    var jBox=css(document.createElement('div'),{position:'fixed',left:'8px',right:'8px',top:'calc(env(safe-area-inset-top) + 44px)',zIndex:'9999',display:'none',
+      background:'var(--cream)',color:'var(--ink)',borderRadius:'16px',padding:'10px',boxShadow:'inset 0 0 0 1.5px var(--ink)'});
+    jText=css(document.createElement('textarea'),{width:'100%',height:'40vh',border:'none',background:'transparent',color:'var(--ink)',fontSize:'11px',lineHeight:'1.35',fontFamily:'ui-monospace, Menlo, monospace',resize:'none'});
+    jText.readOnly=true;
+    var row=css(document.createElement('div'),{display:'flex',gap:'8px',justifyContent:'flex-end',marginTop:'8px'});
+    var copy=css(document.createElement('button'),Object.assign({},pill,{background:'var(--ink)',color:'var(--cream)'}));copy.type='button';copy.textContent='Copier';
+    var close=css(document.createElement('button'),Object.assign({},pill,{boxShadow:'inset 0 0 0 1.5px var(--ink)'}));close.type='button';close.textContent='Fermer';
+    row.appendChild(copy);row.appendChild(close);jBox.appendChild(jText);jBox.appendChild(row);
+    document.body.appendChild(jBtn);document.body.appendChild(jBox);
+    jBtn.addEventListener('click',function(){var on=jBox.style.display==='none';jBox.style.display=on?'block':'none';if(on)jText.value=journal.join('\n');});
+    close.addEventListener('click',function(){jBox.style.display='none';});
+    copy.addEventListener('click',function(){
+      var t=journal.join('\n');
+      var done=function(){copy.textContent='Copié';setTimeout(function(){copy.textContent='Copier';},1500);};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){jText.select();});
+      else jText.select();
+    });
+  }
   function stored(){try{var v=+window.sessionStorage.getItem(KEY);return v>200?v:0;}catch(e){return 0;}}
   function remember(h){try{window.sessionStorage.setItem(KEY,String(h));}catch(e){}}
   function estimate(){return stored()||Math.round(window.innerHeight*.53);}
@@ -391,10 +432,22 @@
     game.style.height=h+'px';
     game.style.top=(vv?Math.round(vv.offsetTop):0)+'px';   // decalage eventuel de Safari, compense
   }
-  function enter(){
+  // Clavier pas ouvert 1200 ms apres l'entree : on rend le champ et la place normale
+  function armNoKb(){
+    clearTimeout(noKbT);
+    if(seenKb)return;
+    noKbT=setTimeout(function(){
+      if(!typing||seenKb||kbOpen())return;
+      log('minuteur 1200 ms : clavier pas ouvert');
+      if(document.activeElement===ani)ani.blur();
+      exit('clavier pas ouvert apres 1200 ms');
+    },1200);
+  }
+  function enter(why){
     if(typing||!phone.matches||!playable())return;
     refH();
     typing=true;seenKb=kbOpen();
+    log('enter',why);armNoKb();
     var h=seenKb?Math.round(vv.height):estimate();
     flip(function(){
       game.classList.add('jg-typing');root.classList.add('jg-lock');
@@ -402,9 +455,10 @@
       if(window.scrollY||window.scrollX)window.scrollTo(0,0);
     });
   }
-  function exit(){
+  function exit(why){
     if(!typing)return;
-    typing=false;seenKb=false;closing=false;clearTimeout(settle);clearTimeout(adjT);clearTimeout(closeT);
+    log('exit',why);
+    typing=false;seenKb=false;closing=false;clearTimeout(settle);clearTimeout(adjT);clearTimeout(closeT);clearTimeout(noKbT);clearTimeout(leaveT);
     flip(function(){
       game.classList.remove('jg-typing','jg-kb-adj');root.classList.remove('jg-lock');
       game.style.top='';game.style.height='';root.style.removeProperty('--jg-vvh');
@@ -417,12 +471,13 @@
     // Champ quitte, ou clavier referme sans quitter le champ : retour a la
     // disposition normale une fois le clavier entierement ferme (900 ms au plus)
     if(closing||(seenKb&&!kbOpen())){
-      if(vv.height>=refH()-8)exit();
-      else if(!closing){closing=true;clearTimeout(closeT);closeT=setTimeout(exit,900);}
+      if(vv.height>=refH()-8)exit('clavier ferme');
+      else if(!closing){closing=true;clearTimeout(closeT);closeT=setTimeout(function(){exit('900 ms apres la fermeture');},900);}
       return;
     }
     if(!kbOpen())return;
-    seenKb=true;
+    if(!seenKb)log('clavier ouvert');
+    seenKb=true;clearTimeout(noKbT);
     var h=Math.round(vv.height);remember(h);
     if(Math.abs(h-curH)<8)return;
     // Zone qui s'agrandit : on attend qu'elle soit stable plus longtemps (la
@@ -436,54 +491,67 @@
   function onViewport(){
     if(!typing){
       // Clavier ouvert autrement que par un toucher du champ
-      if(document.activeElement===ani&&kbOpen())enter();
+      if(document.activeElement===ani&&kbOpen())enter('clavier ouvert sans toucher');
       return;
     }
     game.style.top=Math.round(vv.offsetTop)+'px';   // decalage de Safari : compense tout de suite
     grow=false;clearTimeout(settle);settle=setTimeout(settled,120);
   }
   if(vv){vv.addEventListener('resize',onViewport);vv.addEventListener('scroll',onViewport);}
-  // Toucher du champ (tout le formulaire, hors fleche) : le focus est donne a
-  // la levee du doigt, dans le geste (le clavier s'ouvre a coup sur), puis la
-  // disposition compacte, dans la meme tache. Rien ne bouge avant la levee du
-  // doigt : iOS place le focus la ou le doigt se leve. Toucher annule ou
-  // deplace de 10 px ou plus : rien.
-  var form=$('ani-form'), tap=null;
+  // Toucher du champ : natif (le navigateur donne le focus et ouvre le
+  // clavier, le champ reste sous le doigt). On note seulement l'heure du
+  // toucher (hors fleche) ; la disposition compacte arrive au focus.
+  // Champ deja actif sans clavier : on le libere au debut du toucher, pour
+  // que le toucher natif refasse le focus avec le clavier.
+  var form=$('ani-form'), touch=null;
   form.addEventListener('touchstart',function(e){
-    tap=null;
-    if(!phone.matches||!playable()||e.touches.length!==1)return;
+    touch=null;
     if(e.target.closest&&e.target.closest('#vbtn'))return;
-    tap={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    var t=e.touches[0];
+    touch={t:Date.now(),x:t.clientX,y:t.clientY,d:0,el:e.target.id||e.target.className};
+    if(!phone.matches||!playable())return;
+    tapAt=touch.t;
+    log('touchstart',touch.el);
+    if(document.activeElement===ani&&!kbOpen()){log('champ actif sans clavier : blur');ani.blur();}
   },{passive:true});
   form.addEventListener('touchmove',function(e){
-    if(tap&&(Math.abs(e.touches[0].clientX-tap.x)>=10||Math.abs(e.touches[0].clientY-tap.y)>=10))tap=null;
+    if(touch){var t=e.touches[0];touch.d=Math.max(touch.d,Math.round(Math.hypot(t.clientX-touch.x,t.clientY-touch.y)));}
   },{passive:true});
-  form.addEventListener('touchcancel',function(){tap=null;});
   form.addEventListener('touchend',function(e){
-    var s=tap, t=e.changedTouches[0];tap=null;
-    if(!s||!t||!phone.matches||!playable())return;
-    if(Math.abs(t.clientX-s.x)>=10||Math.abs(t.clientY-s.y)>=10)return;
-    // Clavier deja ouvert sur le champ : toucher natif (placement du curseur)
-    if(document.activeElement===ani&&kbOpen()){enter();return;}
-    e.preventDefault();
-    if(document.activeElement===ani)ani.blur();   // champ actif sans clavier : on refait le focus dans le geste
-    ani.focus({preventScroll:true});
-    enter();
-  },{passive:false});
-  ani.addEventListener('focus',function(){if(kbOpen())enter();});
+    if(!touch)return;
+    var t=e.changedTouches[0];
+    if(t)touch.d=Math.max(touch.d,Math.round(Math.hypot(t.clientX-touch.x,t.clientY-touch.y)));
+    log('touchend',touch.el+', maintien '+(Date.now()-touch.t)+' ms, deplacement '+touch.d+' px');
+    touch=null;
+  },{passive:true});
+  form.addEventListener('touchcancel',function(){touch=null;});
+  // Clic sur le formulaire hors du champ et de la fleche : focus du champ
+  form.addEventListener('click',function(e){
+    if(e.target.closest&&(e.target.closest('#ani')||e.target.closest('#vbtn')))return;
+    if(!ani.disabled)ani.focus({preventScroll:true});
+  });
+  ani.addEventListener('focus',function(){
+    var recent=Date.now()-tapAt<700;
+    log('focus',recent?'apres un toucher':'sans toucher');
+    if(phone.matches&&playable()&&recent){if(typing)armNoKb();else enter('focus apres toucher');}
+    else if(kbOpen())enter('focus, clavier ouvert');
+  });
   // Champ quitte : la disposition ne change qu'une fois le clavier ferme (sinon le
-  // champ redescendrait derriere le clavier qui descend) ; 900 ms au plus
+  // champ redescendrait derriere le clavier qui descend) ; 900 ms au plus.
+  // Pendant un toucher du champ (700 ms), on attend : le focus peut revenir.
   function leave(){
     if(!typing||document.activeElement===ani)return;
-    if(vv&&kbOpen()&&seenKb){closing=true;clearTimeout(closeT);closeT=setTimeout(exit,900);}
-    else exit();
+    var since=Date.now()-tapAt;
+    if(since<700){clearTimeout(leaveT);leaveT=setTimeout(leave,700-since+20);return;}
+    if(vv&&kbOpen()&&seenKb){closing=true;clearTimeout(closeT);closeT=setTimeout(function(){exit('900 ms apres la fermeture');},900);}
+    else exit('champ quitte');
   }
-  ani.addEventListener('blur',function(){setTimeout(leave,0);});
+  ani.addEventListener('blur',function(){log('blur');setTimeout(leave,0);});
   ani.addEventListener('focus',function(){if(closing){closing=false;clearTimeout(closeT);}});
   window.addEventListener('scroll',function(){if(typing&&(window.scrollY||window.scrollX))window.scrollTo(0,0);});
   // Navigateur sans overflow:clip : le conteneur ne garde aucun defilement
   game.addEventListener('scroll',function(){if(game.scrollTop)game.scrollTop=0;});
-  new MutationObserver(function(){if(!$('qsc').classList.contains('on'))exit();}).observe($('qsc'),{attributes:true,attributeFilter:['class']});
+  new MutationObserver(function(){if(!$('qsc').classList.contains('on'))exit('fin de manche');}).observe($('qsc'),{attributes:true,attributeFilter:['class']});
   new MutationObserver(clockW).observe(game,{attributes:true,attributeFilter:['class']});
   // Manche finie pour ce joueur (champ desactive) : le clavier se ferme
   new MutationObserver(function(){if(ani.disabled){if(document.activeElement===ani)ani.blur();setTimeout(leave,0);}}).observe(ani,{attributes:true,attributeFilter:['disabled']});
