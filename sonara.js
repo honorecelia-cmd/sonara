@@ -889,15 +889,35 @@ function lev(a,b){
 function mots(s){
   return s.trim().split(/\s+/).map(normalize).filter(Boolean);
 }
+// Fautes entre deux mots pour memesMots : comme lev(), mais l'inversion de
+// deux lettres voisines compte pour une seule faute
+function fautesMot(x,y){
+  var m=x.length,n=y.length,d=[],i,j;
+  for(i=0;i<=m;i++)d[i]=[i];
+  for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(x[i-1]===y[j-1]?0:1));
+    if(i>1&&j>1&&x[i-1]===y[j-2]&&x[i-2]===y[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }
+  return d[m][n];
+}
 function memesMots(s,ref,tol){
   var a=mots(s),b=mots(ref);
   if(b.length<2||a.length!==b.length)return false;
+  // Mots identiques apparies d'abord (toujours le meilleur choix)
+  var restA=[],restB=b.slice();
+  a.forEach(function(w){var k=restB.indexOf(w);if(k>=0)restB.splice(k,1);else restA.push(w);});
+  if(!restA.length)return true;
+  if(restA.length>tol)return false;   // chaque mot different coute au moins une faute
+  // Mot different : 5 lettres ou plus, une faute au plus
   var best=tol+1,pris=[];
   (function associer(i,somme){
     if(somme>=best)return;
-    if(i===a.length){best=somme;return;}
-    for(var j=0;j<b.length;j++)if(!pris[j]){
-      pris[j]=1;associer(i+1,somme+lev(a[i],b[j]));pris[j]=0;
+    if(i===restA.length){best=somme;return;}
+    for(var j=0;j<restB.length;j++)if(!pris[j]&&restB[j].length>=5){
+      var d=fautesMot(restA[i],restB[j]);
+      if(d>1)continue;
+      pris[j]=1;associer(i+1,somme+d);pris[j]=0;
     }
   })(0,0);
   return best<=tol;

@@ -98,6 +98,21 @@ for (const [q, champ] of [[alex, 'a'], [happy, 't'], [xrated, 'a'], [difficiles,
   else { ko++; console.log('ECHEC  mot en plus : « ' + inverse(q[champ]) + ' bonus » different de l\'ordre normal'); }
 }
 
+// ── Faux positifs releves a la fusion (reponse d'un autre morceau) : refuses ──
+attendu('faux positif titre', backbend, 'Bend dong (remix)', false, false);
+const anse = morceau('Gambi G', 'An sé');
+attendu('faux positif titre', anse, 'Si man té sav', false, false);
+attendu('faux positif titre', anse, 'Turn me on', false, false);
+attendu('faux positif titre', morceau('Mighty ft Mikado', 'Fouté li'), 'À qui la faute', false, false);
+attendu('faux positif titre', morceau('Rvssian ft Moliy, Ayetian & Tyga', 'What I like'), 'Like it like that', false, false);
+attendu('faux positif artiste', morceau('Alan Cave', 'Sa wap fe avem'), 'Kai ft Richard Cave Malad', false, false);
+// Restent acceptes (morceau construit pour le test, listes inchangees)
+attendu('artiste inverse (Cocoa Tea)', { t: 'Rikers Island', a: 'Cocoa Tea', preview: '' }, 'Tea Cocoa', true, false);
+const ciel = morceau('Twendy Pastel', 'Ciel bleu');
+attendu('titre inverse (Ciel bleu)', ciel, 'bleu Ciel', false, true);
+attendu('artiste inverse + lettres inversees', ciel, 'Pastle Twendy', true, false);
+attendu('artiste avec faute', ciel, 'Pastel Twndy', true, false);
+
 console.log('Cas unitaires : ' + ok + ' reussis, ' + ko + ' en echec');
 
 // ── Controle sur tous les morceaux ──
