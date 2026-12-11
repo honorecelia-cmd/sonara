@@ -1652,7 +1652,7 @@ function giveUp() {
 function wake() {
   if (!G_MULTI.code) return;
   if (!WS || WS.readyState > 1) {
-    clearTimeout(NET.retryT); NET.retryT = 0; NET.retry = 0; if (!NET.t0) NET.t0 = Date.now();
+    clearTimeout(NET.retryT); NET.retryT = 0; NET.retry = 0; NET.t0 = Date.now();
     connectWS(G_MULTI.code, true);
   } else if (WS.readyState === 1) { wsq({ type: 'ping' }); wsq({ type: 'sync_req' }); }
 }

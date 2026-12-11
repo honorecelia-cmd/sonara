@@ -311,7 +311,7 @@ const REVEAL_MS    = 5000;   // revelation (4 s pour la derniere manche)
 // Connexion perdue en partie commencee : le joueur garde sa place GRACE_MS
 // (meme identifiant, nouveau socket), puis il est retire. Il ne bloque
 // personne pendant ce temps (compte comme ayant repondu).
-const GRACE_MS     = 20000;
+const GRACE_MS     = 60000;
 // Journal de diagnostic (evenements techniques des telephones) : une ligne par
 // evenement, code de salle et identifiant de session aleatoire, aucun son-nom
 const DIAG_EVENTS = /^(ws_close|ws_error|cache|premier_plan|surveillance_pause|surveillance_revelation|surveillance_attente|sync_recu|reconnexion|reconnexion_ok|reconnexion_echec|ping_perdu|grace_debut|grace_fin|retour)$/;

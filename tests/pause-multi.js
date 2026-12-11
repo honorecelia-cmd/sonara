@@ -135,7 +135,7 @@ async function attendreFin(clients, ms) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     const e = await Promise.all(clients.map(ecranDe));
-    if (e.every((x) => x === 's-res' || x === 'ferme')) return;
+    if (e.every((x, i) => x === 's-res' || x === 'ferme' || (clients[i].accueilAttendu && /^landing/.test(x)))) return;
     await sleep(500);
   }
 }
@@ -177,7 +177,16 @@ const SCENARIOS = {
   'arriere-plan pendant la pause (10 s, socket ouvert)': { horloge: true, async jouer({ iphone }) { await gel(iphone, 10000, false); } },
   'verrouillage pendant la pause, retour 3 s': { horloge: true, async jouer({ iphone }) { await gel(iphone, 3000, true); } },
   'verrouillage pendant la pause, retour 10 s': { horloge: true, async jouer({ iphone }) { await gel(iphone, 10000, true); } },
-  'verrouillage pendant la pause, retour 20 s': { horloge: true, async jouer({ iphone }) { await gel(iphone, 20000, true); } },
+  // Place gardee 60 s (GRACE_MS) : retour reussi a 20 et 45 s, joueur retire a 70 s.
+  // Les autres ne doivent jamais attendre plus de 8 s sur un ecran pendant l'absence.
+  'verrouillage pendant la pause, retour 20 s': { horloge: true, async jouer({ iphone }) { await gel(iphone, 20000, true); }, attendu: retourReussi },
+  'verrouillage pendant la pause, retour 45 s': { horloge: true, manches: 10, async jouer({ iphone }) { await gel(iphone, 45000, true); }, attendu: retourReussi },
+  'verrouillage pendant la pause, retour 70 s': { horloge: true, manches: 10, async jouer({ iphone }) {
+    iphone.accueilAttendu = true;
+    await gel(iphone, 70000, true);
+    const t = Date.now(); iphone.notif = null;
+    while (Date.now() - t < 8000 && !iphone.notif) { iphone.notif = await iphone.page.evaluate(() => { const n = document.querySelector('.notif'); return n && n.textContent; }).catch(() => null); await sleep(100); }
+  }, attendu: joueurRetire },
   'extrait tres lent (8 s) pour l invite': { route: 'lent', async jouer() {} },
   'extrait en erreur pour l invite': { route: 'erreur', async jouer() {} },
   'audio : play() jamais resolu': { init: `HTMLMediaElement.prototype.play = function () { return new Promise(function () {}); };`, async jouer() {} },
@@ -231,6 +240,25 @@ const SCENARIOS = {
     iphone.etatFin = await iphone.page.evaluate(() => { const t0 = G.tl; return new Promise((r) => setTimeout(() => r({ ecran: window.__ecran(), manche: G.cq + 1, pending: G._pendingReveal, actif: G._questionActive, champ: document.getElementById('ani').disabled ? 'desactive' : 'actif', minuteurTourne: G.tl < t0 }), 2100)); });
   } },
 };
+// Verifications des verrouillages longs
+function autresJamaisBloques(r) {
+  return r.lignes.filter((l) => !/Iphone/.test(l.client) && l.pire.d > BLOCAGE_MS).map((l) => l.client + ' bloque ' + (l.pire.d / 1000).toFixed(1) + ' s sur ' + l.pire.e);
+}
+function retourReussi(r, iphone) {
+  const e = autresJamaisBloques(r), l = r.lignes.find((x) => /Iphone/.test(x.client));
+  if (l.fin !== 's-res') e.push('iPhone termine sur ' + l.fin);
+  const s = iphone.seq.map((x) => x.e), i = s.indexOf('cds');
+  if (s.slice(i).some((x) => /^(landing|s-parcours|s-join)/.test(x))) e.push('iPhone passe par l accueil');
+  if (!r.diag.some((d) => / retour( |$)/.test(d))) e.push('pas de retour note par le serveur');
+  return e;
+}
+function joueurRetire(r, iphone) {
+  const e = autresJamaisBloques(r), l = r.lignes.find((x) => /Iphone/.test(x.client));
+  if (!/^landing/.test(l.fin)) e.push('iPhone termine sur ' + l.fin);
+  if (iphone.notif !== 'Connexion perdue : la partie a continué sans toi.') e.push('message absent : ' + iphone.notif);
+  if (!r.diag.some((d) => / grace_fin/.test(d))) e.push('pas de fin de grace notee');
+  return e;
+}
 // Reseau coupe : setOffline (HTTP, audio) et WebSocket muet dans les deux sens,
 // sans fermeture (Playwright relaie le WebSocket : setOffline seul ne le coupe pas)
 async function horsLigne(c, ms) {
@@ -297,7 +325,10 @@ async function lancerScenario(nom, serveur) {
   }
   for (const c of clients) { try { await c.ctx.close(); } catch (e) {} }
   const diag = serveur.journal.filter((l) => l.startsWith('[diag]'));
-  return { nom, lignes, note, extra, diag };
+  const r = { nom, lignes, note, extra, diag };
+  if (iphone.notif !== undefined) extra.message = iphone.notif;
+  if (sc.attendu) { const e = sc.attendu(r, iphone).concat(note ? [note] : []); r.verdict = e.length ? 'ECHEC : ' + e.join(' ; ') : 'OK'; }
+  return r;
 }
 
 (async () => {
