@@ -714,6 +714,7 @@ function initGame(){
   setAM('free');updateHdr();renderPstrip();doCD();
 }
 function hideG(){
+  if(G._brk)G._brk.stop();
   $('cds').classList.remove('on');$('brksc').classList.remove('on');
   $('qsc').classList.remove('on');$('rvsc').classList.remove('on');
 }
@@ -726,15 +727,34 @@ function doCD(){
     else{clearInterval(iv);el.textContent='Top !';setTimeout(doQ,600)}
   },900);
 }
-function doBreak(nextIdx,cb){
+// Pause entre deux manches : fin a une heure fixe (Date.now), revérifiée au
+// retour au premier plan (minuteurs geles en arriere-plan) ; un seul minuteur
+// de pause a la fois ; cb appele une seule fois. ms : duree (5 s par defaut).
+function doBreak(nextIdx,cb,ms){
   hideG();$('brksc').classList.add('on');
   $('brklbl').textContent='Manche '+(nextIdx+1)+'/'+G.qs.length;
   $('gqc').textContent=nextIdx+1;$('gqt').textContent=G.qs.length;   // en-tete : la manche annoncee
-  var t=5;$('brknum').textContent=t;
-  var fill=$('brkfill');fill.style.transition='none';fill.style.width='0%';
-  requestAnimationFrame(function(){fill.style.transition='width 5s linear';fill.style.width='100%'});
-  sfxCd();
-  var iv=setInterval(function(){t--;$('brknum').textContent=Math.max(0,t);if(t>0)sfxCd();if(t<=0){clearInterval(iv);$('brksc').classList.remove('on');cb()}},1000);
+  var dur=ms==null?5000:Math.max(0,Math.min(5000,ms)),end=Date.now()+dur,shown=Math.ceil(dur/1000),done=false;
+  $('brknum').textContent=shown;
+  var fill=$('brkfill');fill.style.transition='none';fill.style.width=(100-dur/50)+'%';
+  requestAnimationFrame(function(){fill.style.transition='width '+(dur/1000)+'s linear';fill.style.width='100%'});
+  if(shown>0)sfxCd();
+  function tick(){
+    if(done)return;
+    var left=end-Date.now(),t=Math.max(0,Math.ceil(left/1000));
+    if(t!==shown){shown=t;$('brknum').textContent=t;if(t>0)sfxCd();}
+    if(left<=0)finish();
+  }
+  function stop(){
+    done=true;clearInterval(iv);
+    document.removeEventListener('visibilitychange',tick);window.removeEventListener('pageshow',tick);window.removeEventListener('focus',tick);
+    if(G._brk===h)G._brk=null;
+  }
+  function finish(){if(G._brk!==h)return;stop();$('brksc').classList.remove('on');cb();}
+  var h={idx:nextIdx,stop:stop,finish:finish,setEnd:function(e){end=e;tick();}};
+  G._brk=h;
+  var iv=setInterval(tick,250);
+  document.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);window.addEventListener('focus',tick);
 }
 function doQ(){
   if(!G.qs||!G.qs[G.cq])return;   // jamais de manche au-dela de la derniere
@@ -792,8 +812,11 @@ function playPR(url,cb){
   function start(done){
     var p=el.play();
     if(p===undefined){setEq(true);progA(0);if(done)done();return;}
-    p.then(function(){setEq(true);progA(0);if(done)done();})
+    // play() qui ne repond jamais (vu en test) : la manche demarre quand meme apres 5 s
+    var fini=false,garde=G._playGarde=setTimeout(function(){if(fini)return;fini=true;setEq(false);showUnmute(el);if(done)done();},5000);
+    p.then(function(){if(fini)return;fini=true;clearTimeout(garde);setEq(true);progA(0);if(done)done();})
      .catch(function(e){
+       if(fini)return;fini=true;clearTimeout(garde);
        // Play échoué mais on lance quand même le jeu
        setEq(false);
        if(e&&e.name==='NotAllowedError')showUnmute(el);
@@ -832,7 +855,7 @@ function showUnmute(el){
 function hideUnmute(){var b=$('jg-unmute');if(b){b.hidden=true;b.onclick=null;}}
 // Ecouteurs de la manche retires AVANT de vider la source : vider src declenche
 // une erreur audio qui relancait la manche (minuteur, revelation d'une manche absente)
-function detachA(){var el=$('aud');el.oncanplaythrough=null;el.onerror=null;clearTimeout(G._audioSafe);
+function detachA(){var el=$('aud');el.oncanplaythrough=null;el.onerror=null;clearTimeout(G._audioSafe);clearTimeout(G._playGarde);
   if(G._onPlaying){el.removeEventListener('playing',G._onPlaying);G._onPlaying=null;}}
 function stopA(){hideUnmute();clearInterval(window._apIv);detachA();var el=$('aud');el.pause();el.src='';$('apfill').style.width='0%';var ap=$('ani-prog');if(ap)ap.style.width='0%';$('astatus').textContent='';setEq(false)}
 function setEq(on){document.querySelectorAll('.eqb').forEach(function(b){b.classList.toggle('off',!on)})}
@@ -1053,8 +1076,8 @@ function tryGuess(v,byUser){
     var me=G.pl.filter(function(p){return p.me})[0];if(me)me.ans=true;
     var chip=byName('.pchip',G.ps);if(chip)chip.classList.add('ans');
     updateHdr();renderPstrip();
-    if(WS&&WS.readyState===1&&G_MULTI.code){
-      WS.send(JSON.stringify({type:'answer',points:0,done:true,index:G.cq}));
+    if(G_MULTI.code){
+      wsq({type:'answer',points:0,done:true,index:G.cq});
       var wm=$('wmsg');wm.textContent='En attente des autres joueurs…';wm.className='wmsg waiting';wm.style.display='block';
       // serveur envoie reveal_now
     } else {
@@ -1081,9 +1104,9 @@ function updateFoundScore(what){
   var pts=0;
   // Entre proches : on annonce ce qui est trouve ; le serveur mesure le temps,
   // calcule les points et renvoie « points » (voir connectWS)
-  if(WS&&WS.readyState===1&&G_MULTI.code){
+  if(G_MULTI.code){
     if(what==='both'){G.cb++;if(G.cb>=3)sfxCombo();var mb=G.pl.filter(function(p){return p.me})[0];if(mb)mb.c=(mb.c||0)+1;}
-    WS.send(JSON.stringify({type:'found',index:G.cq,what:what}));
+    wsq({type:'found',index:G.cq,what:what});
     return;
   }
   if(what==='artist'||what==='title'){
@@ -1135,8 +1158,8 @@ function doSub(v,byUser,src){
   var me2=G.pl.filter(function(p){return p.me})[0];if(me2)me2.ans=true;
   var chip=byName('.pchip',G.ps);if(chip)chip.classList.add('ans');
   updateHdr();renderPstrip();
-  if(WS&&WS.readyState===1&&G_MULTI.code){
-    WS.send(JSON.stringify({type:'answer',points:0,done:true,index:G.cq}));
+  if(G_MULTI.code){
+    wsq({type:'answer',points:0,done:true,index:G.cq});
     var wm=$('wmsg');wm.textContent='En attente des autres joueurs…';wm.className='wmsg waiting';wm.style.display='block';
     // serveur envoie reveal_now
   } else {
@@ -1258,8 +1281,9 @@ function doReveal(){
   bl.textContent=isLast?'Résultats dans 4 s':'Prochaine manche dans 5 s';
   fi.style.transition='none';fi.style.width='0%';
   requestAnimationFrame(function(){fi.style.transition='width '+(delay/1000)+'s linear';fi.style.width='100%'});
-  // Multijoueur : c'est le serveur qui envoie la manche suivante (next_question)
-  if(WS&&WS.readyState===1&&G_MULTI.code)return;
+  // Multijoueur : c'est le serveur qui envoie la manche suivante (next_question),
+  // meme pendant une reconnexion
+  if(G_MULTI.code)return;
   setTimeout(function(){
     G.cq++;G.pl.forEach(function(p){p.ans=false});
     G.ans=false;G.foundA=false;G.foundT=false;G._revealed=false;
@@ -1274,7 +1298,7 @@ function foundTime(ms,tenths){
   return String(Math.floor(ms/1000));
 }
 // Fin de partie ou ecran de jeu quitte : plus de manche active, de minuteur ni d'ecouteur audio
-function endRound(){G._round=(G._round||0)+1;G._questionActive=false;clearInterval(G.ti);stopA();}
+function endRound(){G._round=(G._round||0)+1;G._questionActive=false;clearInterval(G.ti);stopA();if(G._brk)G._brk.stop();}
 function doResults(){
   endRound();showPage('s-res');
   G.pl.forEach(function(p){if(p.me)p.s=G.sc;});
@@ -1356,7 +1380,7 @@ function doQuit(){
   }
   clearInterval(G.ti);
   stopA();
-  if(inRoom())leaveRoom();
+  if(G_MULTI.code)leaveRoom();
   doHome();
 }
 function doHome(){
@@ -1585,11 +1609,99 @@ function showJoinError(kind, text) {
   if (G.page !== 's-join') showPage('s-join');
 }
 
-function connectWS(code) {
+// ── Connexion a la salle ──
+// Ping toutes les 10 s (pong attendu, sinon connexion morte au bout de 25 s) ;
+// connexion perdue : reconnexion avec le meme identifiant et le meme code
+// (1, 2, 4 s puis toutes les 5 s, 30 s au plus) ; le serveur repond "sync".
+// Evenements techniques (aucun son-nom) envoyes au serveur pour son journal.
+var NET = { sid: Math.random().toString(36).slice(2, 12), q: [], pingIv: 0, lastIn: 0, retry: 0, retryT: 0, t0: 0, rejoin: false };
+function wsq(o) {
+  if (WS && WS.readyState === 1) { try { WS.send(JSON.stringify(o)); return; } catch (e) {} }
+  if (G_MULTI.code) { NET.q.push(o); if (NET.q.length > 30) NET.q.shift(); }
+}
+function wsFlush() { var q = NET.q; NET.q = []; q.forEach(wsq); }
+function diag(ev, extra) { if (G_MULTI.code) wsq(Object.assign({ type: 'diag', ev: ev, sid: NET.sid }, extra || {})); }
+function netStop() { clearInterval(NET.pingIv); NET.pingIv = 0; clearTimeout(NET.retryT); NET.retryT = 0; }
+// Connexion perdue : on detache l'ancienne et on planifie le retour
+function wsLost(ws, why) {
+  if (ws !== WS) return;
+  ws.onmessage = null; ws.onclose = null; ws.onerror = null;
+  try { ws.close(); } catch (e) {}
+  WS = null; clearInterval(NET.pingIv); NET.pingIv = 0;
+  if (G_MULTI.code) planReconnect();
+}
+function planReconnect() {
+  if (NET.retryT || !G_MULTI.code) return;
+  if (!NET.t0) NET.t0 = Date.now();
+  if (Date.now() - NET.t0 > 30000) { giveUp(); return; }
+  var d = [1000, 2000, 4000][NET.retry] || 5000;
+  NET.retry++;
+  NET.retryT = setTimeout(function () {
+    NET.retryT = 0;
+    if (!G_MULTI.code || (WS && WS.readyState <= 1)) return;
+    diag('reconnexion', { n: NET.retry });
+    connectWS(G_MULTI.code, true);
+  }, d);
+}
+function giveUp() {
+  var inGame = G.page === 's-game';
+  leaveRoom();
+  if (inGame) { endRound(); doHome(); notif('Connexion perdue : la partie a continué sans toi.'); }
+}
+// Retour au premier plan, reseau retrouve : connexion verifiee tout de suite
+function wake() {
+  if (!G_MULTI.code) return;
+  if (!WS || WS.readyState > 1) {
+    clearTimeout(NET.retryT); NET.retryT = 0; NET.retry = 0; if (!NET.t0) NET.t0 = Date.now();
+    connectWS(G_MULTI.code, true);
+  } else if (WS.readyState === 1) { wsq({ type: 'ping' }); wsq({ type: 'sync_req' }); }
+}
+document.addEventListener('visibilitychange', function () {
+  if (!G_MULTI.code) return;
+  if (document.visibilityState === 'hidden') diag('cache'); else { diag('premier_plan'); wake(); }
+});
+window.addEventListener('pageshow', wake);
+window.addEventListener('online', wake);
+window.addEventListener('focus', function () { if (G_MULTI.code && (!WS || WS.readyState > 1)) wake(); });
+
+function connectWS(code, rejoin) {
   var proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  WS = new WebSocket(proto + '://' + location.host + '/ws');
-  WS.onmessage = function(e) {
-    var msg = JSON.parse(e.data);
+  var ws = WS = new WebSocket(proto + '://' + location.host + '/ws');
+  NET.rejoin = !!rejoin;
+  ws.onmessage = function(e) {
+    if (ws !== WS) return;
+    NET.lastIn = Date.now();
+    var msg; try { msg = JSON.parse(e.data); } catch (x) { return; }
+    onWsMessage(msg);
+  };
+  ws.onopen = function() {
+    if (ws !== WS) return;
+    NET.lastIn = Date.now();
+    ws.send(JSON.stringify({ type: 'join', code: code, id: G_MULTI.playerId, name: G.ps, sid: NET.sid, rejoin: !!rejoin }));
+    clearInterval(NET.pingIv);
+    NET.pingIv = setInterval(function () {
+      if (ws !== WS) return;
+      if (Date.now() - NET.lastIn > 25000) { diag('ping_perdu'); wsLost(ws); return; }
+      try { ws.send(JSON.stringify({ type: 'ping' })); } catch (e) {}
+    }, 10000);
+    if (rejoin) return;
+    // Joueurs deja dans la salle (invite) + soi, en attendant la liste du serveur
+    var known = (G_MULTI.players || []).filter(function(p){ return p.id !== G_MULTI.playerId; });
+    renderLobbyPlayers(known.concat([{ id: G_MULTI.playerId, name: G.ps, score: 0 }]));
+  };
+  ws.onclose = function(e) { if (ws !== WS) return; diag('ws_close', { code: e.code }); wsLost(ws); };
+  ws.onerror = function() { if (ws !== WS) return; diag('ws_error'); };
+}
+function onWsMessage(msg) {
+    if (msg.type === 'pong') return;
+    if (msg.type === 'join_refused' && NET.rejoin) {
+      // Retour refuse (partie continuee sans ce joueur, salle fermee)
+      diag('reconnexion_echec'); giveUp(); return;
+    }
+    if (msg.type === 'sync') { applySync(msg); return; }
+    // Entree (ou retour) dans la salle d'attente acceptee : file d'envoi videe
+    if (msg.type === 'player_joined' && NET.rejoin) { NET.rejoin = false; NET.retry = 0; NET.t0 = 0; diag('reconnexion_ok'); }
+    if (msg.type === 'player_joined') setTimeout(wsFlush, 0);
     if (msg.type === 'join_refused') {
       leaveRoom();
       if (msg.reason === 'name') { showJoinError('name', window.SonaraRgpd && SonaraRgpd.message(msg.detail)); return; }
@@ -1657,20 +1769,88 @@ function connectWS(code) {
       if (G.cq >= G.qs.length) { doResults(); }
       else { hideG(); doBreak(G.cq, function() { doQ(); }); }
     }
-  };
-  WS.onopen = function() {
-    WS.send(JSON.stringify({ type: 'join', code: code, id: G_MULTI.playerId, name: G.ps }));
-    // Joueurs deja dans la salle (invite) + soi, en attendant la liste du serveur
-    var known = (G_MULTI.players || []).filter(function(p){ return p.id !== G_MULTI.playerId; });
-    renderLobbyPlayers(known.concat([{ id: G_MULTI.playerId, name: G.ps, score: 0 }]));
-  };
 }
+// Etat de la partie envoye par le serveur (retour apres coupure, ou demande de
+// la surveillance) : affiche le bon ecran sans rejouer les manches passees
+function resetRound() {
+  G.pl.forEach(function(p){ p.ans = false; });
+  G.ans = false; G.foundA = false; G.foundT = false; G._revealed = false; G._pendingReveal = false; G._questionActive = false;
+  var wm = $('wmsg'); if (wm) { wm.style.display = 'none'; wm.className = 'wmsg'; }
+}
+function applySync(msg) {
+  NET.retry = 0; NET.t0 = 0;
+  if (NET.rejoin) { NET.rejoin = false; diag('reconnexion_ok'); }
+  diag('sync_recu', { idx: msg.index });
+  if (msg.host) { G_MULTI.host = msg.host; setHost(msg.host === G_MULTI.playerId); }
+  if (msg.phase === 'lobby') { G_MULTI.players = msg.players; renderLobbyPlayers(msg.players); wsFlush(); return; }
+  if (msg.players) onWsMessage({ type: 'score_update', players: msg.players });
+  var idx = msg.index, on = function (id) { return $(id).classList.contains('on'); };
+  // Partie commencee pendant la coupure : ecran de jeu sans decompte
+  if (G.page !== 's-game' && G.page !== 's-res' && msg.phase !== 'done' && msg.trackOrder) launchMultiGame(msg.trackOrder, true);
+  if (msg.phase === 'done') {
+    G._final = msg.final; G._multiIdx = Math.max(G._multiIdx || 0, idx);
+    if (G.page === 's-game') { G.cq = G.qs.length; doResults(); }
+    wsFlush(); return;
+  }
+  if (G.page !== 's-game') { wsFlush(); return; }
+  if (msg.phase === 'pause') {
+    if (idx === 0 && on('cds')) { wsFlush(); return; }   // decompte de la premiere manche
+    if (G.cq === idx && on('brksc') && G._brk) G._brk.setEnd(Date.now() + msg.remaining);
+    else if (!(G.cq === idx && on('qsc'))) {
+      G._multiIdx = Math.max(G._multiIdx || 0, idx); resetRound(); G.cq = idx;
+      stopA(); doBreak(idx, function () { doQ(); }, msg.remaining);
+    }
+  } else if (msg.phase === 'question') {
+    if (G.cq === idx && on('qsc')) {
+      // Reponse envoyee pendant la coupure et perdue : renvoyee
+      if (G.ans && !msg.answered) NET.q.push({ type: 'answer', points: 0, done: true, index: idx });
+    } else if (G.cq === idx && on('brksc') && G._brk) { G._brk.finish(); setLeft(msg.remaining); }
+    else {
+      G._multiIdx = Math.max(G._multiIdx || 0, idx); resetRound(); G.cq = idx;
+      stopA(); doQ(); setLeft(msg.remaining);
+    }
+  } else if (msg.phase === 'reveal') {
+    if (!(G.cq === idx && (on('rvsc') || G._revealed))) {
+      G._recap = msg.recap || null; G._multiIdx = Math.max(G._multiIdx || 0, idx); G.cq = idx;
+      G._revealed = true; G._pendingReveal = false; clearInterval(G.ti); stopA(); doReveal();
+    }
+  }
+  wsFlush();
+}
+// Temps restant de la manche (retour en cours de manche)
+function setLeft(ms) { G.tl = Math.min(G.td, Math.max(1, Math.ceil(ms / 1000))); uTm(G.tl, G.td); }
+
+// ── Surveillance : un ecran qui dure anormalement demande l'etat au serveur ──
+// Pause plus de 7 s, revelation plus de 8 s (hors derniere manche), attente
+// des autres joueurs plus de 50 s.
+(function () {
+  var k = '', since = 0, last = 0;
+  setInterval(function () {
+    if (!G_MULTI.code || G.page !== 's-game') { k = ''; return; }
+    var wm = $('wmsg'), att = wm && wm.style.display === 'block' && /attente/i.test(wm.textContent);
+    var kind = $('brksc').classList.contains('on') ? 'pause' : $('rvsc').classList.contains('on') ? 'revelation' : att ? 'attente' : '';
+    var key = kind + ':' + G.cq, now = Date.now();
+    if (key !== k) { k = key; since = now; return; }
+    var lim = kind === 'pause' ? 7000 : kind === 'revelation' && G.cq < G.qs.length - 1 ? 8000 : kind === 'attente' ? 50000 : 0;
+    // Tous les joueurs ont repondu (scores recus) mais pas de revelation : 3 s suffisent
+    if (kind === 'attente' && G.pl.length && G.pl.every(function (p) { return p.ans; })) lim = 3000;
+    if (!lim || now - since <= lim || now - last < 5000) return;
+    last = now;
+    diag('surveillance_' + kind, { ms: now - since, idx: G.cq });
+    if (WS && WS.readyState === 1) wsq({ type: 'sync_req' }); else wake();
+  }, 1000);
+})();
 
 // ── Groupe : meme salle, meme code, memes joueurs d'une partie a l'autre ──
 function inRoom() { return !!(G_MULTI.code && WS && WS.readyState === 1); }
 function leaveRoom() {
   var ws = WS; WS = null;
-  if (ws) { ws.onmessage = null; try { ws.close(); } catch(e) {} }
+  netStop(); NET.q = []; NET.retry = 0; NET.t0 = 0; NET.rejoin = false;
+  if (ws) {
+    ws.onmessage = null; ws.onclose = null; ws.onerror = null;
+    try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'leave' })); } catch(e) {}
+    try { ws.close(); } catch(e) {}
+  }
   G_MULTI.code = null; G_MULTI.isHost = false; G_MULTI.host = null; G_MULTI.hostName = ''; G_MULTI.players = [];
 }
 // L'hote est parti : le serveur designe un autre joueur
@@ -1771,7 +1951,7 @@ function buildPool(key) {
     return { t: tr.t, ta: tr.ta, a: tr.a, e: tr.e, preview: tr.preview||'', cover: tr.cover||'', u: key };
   });
 }
-function launchMultiGame(trackOrder) {
+function launchMultiGame(trackOrder, sansDecompte) {
   var key = G_MULTI.theme;
   var t = THEMES[key];
   if (!t) return;
@@ -1800,7 +1980,8 @@ function launchMultiGame(trackOrder) {
   }
   G.sc = 0; G.cb = 0; G.mx = 1; G.cq = 0; G.ans = false; G._multiIdx = 0;
   SonaraPreload.want(G.qs.map(function(q){ return q.preview; }));
-  showPage('s-game'); setAM('free'); updateHdr(); renderPstrip(); doCD();
+  showPage('s-game'); setAM('free'); updateHdr(); renderPstrip();
+  if (!sansDecompte) doCD();
 }
 
 

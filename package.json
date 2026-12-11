@@ -6,7 +6,8 @@
     "check": "node --check server.js && node --check sonara.js && node --check ecran-jeu.js && node --check ecran-resultats.js && node --check ecran-univers.js && node --check univers.js && node scripts/check-assets.js",
     "prestart": "npm run check",
     "start": "node server.js",
-    "test": "node tests/reponses.test.js"
+    "test": "node tests/reponses.test.js",
+    "test:multi": "node tests/pause-multi.js"
   },
   "engines": {
     "node": ">=18"

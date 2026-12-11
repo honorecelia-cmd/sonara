@@ -286,7 +286,7 @@ function wsSend(socket, data) { try { socket.write(makeWsFrame(data)); } catch(e
 
 function broadcastAll(code, data) {
   if (!rooms[code]) return;
-  rooms[code].players.forEach(function(p) { wsSend(p.socket, data); });
+  rooms[code].players.forEach(function(p) { if (p.socket) wsSend(p.socket, data); });
 }
 
 // ── Deroulement d'une partie multijoueur : decide uniquement par le serveur ──
@@ -308,10 +308,26 @@ const AUDIO_GRACE  = 5000;   // marge de chargement de l'extrait (= AUDIO_MAX)
 const AUDIO_MAX = 5000, TIE_MS = 100, BASE = 15;
 function multFor(ms) { return ms < 5000 ? 3 : ms < 10000 ? 2 : 1; }
 const REVEAL_MS    = 5000;   // revelation (4 s pour la derniere manche)
+// Connexion perdue en partie commencee : le joueur garde sa place GRACE_MS
+// (meme identifiant, nouveau socket), puis il est retire. Il ne bloque
+// personne pendant ce temps (compte comme ayant repondu).
+const GRACE_MS     = 20000;
+// Journal de diagnostic (evenements techniques des telephones) : une ligne par
+// evenement, code de salle et identifiant de session aleatoire, aucun son-nom
+const DIAG_EVENTS = /^(ws_close|ws_error|cache|premier_plan|surveillance_pause|surveillance_revelation|surveillance_attente|sync_recu|reconnexion|reconnexion_ok|reconnexion_echec|ping_perdu|grace_debut|grace_fin|retour)$/;
+let diagMinute = 0, diagCount = 0;
+function diagLog(code, sid, ev, extra) {
+  const now = Date.now();
+  if (now - diagMinute > 60000) { diagMinute = now; diagCount = 0; }
+  if (++diagCount > 600 || !DIAG_EVENTS.test(ev)) return;
+  let line = '[diag] salle ' + String(code || '-').replace(/[^A-Z0-9]/g, '').slice(0, 4) + ' session ' + (/^[a-z0-9]{6,16}$/.test(sid || '') ? sid : '-') + ' ' + ev;
+  ['code', 'ms', 'idx', 'n'].forEach(function (k) { if (extra && typeof extra[k] === 'number' && isFinite(extra[k])) line += ' ' + k + '=' + Math.round(extra[k]); });
+  console.log(line);
+}
 // Un joueur part : si tous les joueurs restants ont fini, on revele
 function checkAllDone(code) {
   var room = rooms[code];
-  if (room && room.phase === 'question' && room.players.length && room.players.every(function(x){ return x.answered; })) revealQuestion(code);
+  if (room && room.phase === 'question' && room.players.length && room.players.every(function(x){ return x.answered || !x.socket; })) revealQuestion(code);
 }
 // Salles en memoire seulement. Supprimees : des que le dernier joueur part,
 // 2 min apres la creation si personne n'y entre, apres 2 h sans activite.
@@ -319,7 +335,7 @@ const ROOM_TTL = 7200000, EMPTY_TTL = 120000;
 function dropRoom(code) {
   var r = rooms[code]; if (!r) return;
   clearRoomTimer(r); clearTimeout(r.expire);
-  r.players.forEach(function(pl){ try { pl.socket.end(); } catch(e) {} });
+  r.players.forEach(function(pl){ clearTimeout(pl.graceT); try { if (pl.socket) pl.socket.end(); } catch(e) {} });
   delete rooms[code];
 }
 function keepRoom(code, ms) {
@@ -332,6 +348,7 @@ function playerList(room) { return room.players.map(function(pl){ return { id: p
 function removePlayer(code, playerId) {
   var room = rooms[code]; if (!room) return;
   var before = room.players.length;
+  room.players.forEach(function(pl){ if (pl.id === playerId) clearTimeout(pl.graceT); });
   room.players = room.players.filter(function(pl){ return pl.id !== playerId; });
   if (room.players.length === before) return;
   if (!room.players.length) { dropRoom(code); return; }
@@ -391,12 +408,25 @@ function finalStandings(room) {
     : 'Égalité parfaite !';
   return { ranking: list, phrase: phrase, leaders: top.length };
 }
+// Etat de la partie pour un joueur qui revient ou qui le demande : manche,
+// phase (pause, question, revelation, fin), temps restant dans la phase, scores
+function syncMsg(room, pl) {
+  var now = Date.now(), m = { type: 'sync', index: room.question || 0, host: room.host, players: scoreList(room), answered: !!(pl && pl.answered) };
+  if (!room.started) { m.phase = 'lobby'; m.players = playerList(room); return m; }
+  m.trackOrder = room.trackOrder || null;
+  if (room.phase === 'done') { m.phase = 'done'; m.final = finalStandings(room); return m; }
+  if (room.phase === 'reveal') { m.phase = 'reveal'; m.remaining = Math.max(0, (room.phaseEnd || now) - now); m.recap = roundRecap(room); return m; }
+  if (now < room.roundOpen) { m.phase = 'pause'; m.remaining = room.roundOpen - now; return m; }
+  m.phase = 'question'; m.remaining = Math.max(0, room.roundOpen + QUESTION_MS - now);
+  return m;
+}
 function scoreList(room) { return room.players.map(function(x){ return { id: x.id, name: x.name, score: x.score, done: !!x.answered }; }); }
 function revealQuestion(code) {
   var room = rooms[code]; if (!room || room.phase !== 'question') return;
   clearRoomTimer(room);
   room.phase = 'reveal';
   var idx = room.question, isLast = idx >= room.trackCount - 1;
+  room.phaseEnd = Date.now() + (isLast ? REVEAL_MS - 1000 : REVEAL_MS);
   broadcastAll(code, { type: 'reveal_now', index: idx, recap: roundRecap(room) });
   room.questionTimer = setTimeout(function(){
     var r = rooms[code]; if (!r) return;
@@ -603,7 +633,8 @@ server.on('upgrade', function(req, socket) {
   if (pathname !== '/ws' || !key || !originOk || limited(req, 'rejoindre')) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
-  let code = null, playerId = null, joined = false;
+  let code = null, playerId = null, joined = false, diagReset = 0, diagNb = 0;
+  const now0 = Date.now;
   function refuse(reason, extra) {
     wsSend(socket, Object.assign({ type: 'join_refused', reason: reason }, extra || {}));
     setTimeout(function(){ try { socket.end(); } catch(e) {} }, 50);
@@ -612,13 +643,28 @@ server.on('upgrade', function(req, socket) {
   function join(msg) {
     const c = String(msg.code || '').toUpperCase(), room = rooms[c];
     if (!room) { refuse('missing'); return; }
+    // Retour d'un joueur deja dans la salle (connexion perdue puis retrouvee) :
+    // meme place, nouveau socket, etat de la partie renvoye
+    const back = msg.rejoin && validId(msg.id) && room.players.find(function(x){ return x.id === msg.id; });
+    if (back) {
+      clearTimeout(joinTimer); clearTimeout(back.graceT); back.graceT = null;
+      const old = back.socket;
+      back.socket = socket; back.sid = msg.sid;
+      code = c; playerId = msg.id; joined = true;
+      if (old && old !== socket) { try { old.destroy(); } catch(e) {} }
+      keepRoom(code);
+      diagLog(code, back.sid, 'retour');
+      wsSend(socket, syncMsg(room, back));
+      if (!room.started) broadcastAll(code, { type: 'player_joined', host: room.host, players: playerList(room) });
+      return;
+    }
     if (room.started) { refuse('started'); return; }
     if (!validId(msg.id) || room.players.some(function(x){ return x.id === msg.id; })) { refuse('id'); return; }
     const v = moderation.verifie(msg.name);
     if (!v.ok) { refuse('name', { detail: v.raison }); return; }
     clearTimeout(joinTimer);
     code = c; playerId = msg.id; joined = true;
-    room.players.push({ id: playerId, name: v.nom, socket, score: 0 });
+    room.players.push({ id: playerId, name: v.nom, socket, score: 0, sid: msg.sid });
     keepRoom(code);
     broadcastAll(code, { type: 'player_joined', host: room.host, players: playerList(room) });
   }
@@ -641,13 +687,40 @@ server.on('upgrade', function(req, socket) {
       handleFrame(frame);
     }
   });
-  // Onglet ferme, reseau coupe : le joueur quitte la salle
-  socket.on('close', function(){ clearTimeout(joinTimer); if (joined) removePlayer(code, playerId); });
+  // Onglet ferme, reseau coupe, telephone verrouille : en partie commencee, le
+  // joueur garde sa place GRACE_MS (retour possible), sinon il quitte la salle.
+  // Depart volontaire : message 'leave'.
+  function gone() {
+    const room = rooms[code]; if (!room) return;
+    const pl = room.players.find(function(x){ return x.id === playerId; });
+    if (!pl || pl.socket !== socket) return;   // deja remplace par une nouvelle connexion
+    if (!room.started) { removePlayer(code, playerId); return; }
+    pl.socket = null;
+    diagLog(code, pl.sid, 'grace_debut');
+    clearTimeout(pl.graceT);
+    const c = code, id = playerId;
+    pl.graceT = setTimeout(function(){
+      const r = rooms[c], p2 = r && r.players.find(function(x){ return x.id === id; });
+      if (p2 && !p2.socket) { diagLog(c, p2.sid, 'grace_fin'); removePlayer(c, id); }
+    }, GRACE_MS);
+    checkAllDone(code);
+  }
+  socket.on('close', function(){ clearTimeout(joinTimer); if (joined) gone(); });
   function handleFrame(frame) {
     try {
-      if (frame.opcode === 8) { removePlayer(code, playerId); return; }
+      if (frame.opcode === 8) { gone(); try { socket.end(); } catch(e) {} return; }
       if (frame.opcode !== 1) return;
       const msg = JSON.parse(frame.payload);
+      const me = rooms[code] && rooms[code].players.find(function(x){ return x.id === playerId; });
+      if (!me || me.socket !== socket) return;   // ancienne connexion de ce joueur
+      if (msg.type === 'ping') { wsSend(socket, { type: 'pong' }); return; }
+      if (msg.type === 'sync_req') { wsSend(socket, syncMsg(rooms[code], me)); return; }
+      if (msg.type === 'leave') { removePlayer(code, playerId); try { socket.end(); } catch(e) {} return; }
+      if (msg.type === 'diag') {
+        if (now0() - diagReset > 60000) { diagReset = now0(); diagNb = 0; }
+        if (++diagNb <= 30 && typeof msg.ev === 'string') diagLog(code, typeof msg.sid === 'string' ? msg.sid : me.sid, msg.ev, msg);
+        return;
+      }
       if (msg.type === 'start' && rooms[code].host === playerId && !rooms[code].started) {
         rooms[code].started = true;
         rooms[code].players.forEach(function(x){ x.score = 0; x.answered = false; });
@@ -662,12 +735,14 @@ server.on('upgrade', function(req, socket) {
         }
         var trackOrder = indices.slice(0, trackCount);
         rooms[code].trackCount = trackOrder.length;
+        rooms[code].trackOrder = trackOrder;
         rooms[code].question = 0;
         broadcastAll(code, { type: 'game_start', theme: rooms[code].theme, trackOrder: trackOrder });
         startQuestion(code, COUNTDOWN_MS);
       }
       var rq = rooms[code], now = Date.now();
-      var live = rq && rq.started && rq.phase === 'question' && msg.index === rq.question;
+      // Manche ouverte seulement a la fin de la pause (roundOpen) : avant, rien ne compte
+      var live = rq && rq.started && rq.phase === 'question' && msg.index === rq.question && now >= rq.roundOpen;
       // Debut de l'extrait sur ce telephone
       if (msg.type === 'audio_start' && live) roundStart(rq, playerId, now);
       // Artiste, titre ou les deux trouves : le serveur date la reponse et compte les points
@@ -684,12 +759,14 @@ server.on('upgrade', function(req, socket) {
         var pl = rooms[code].players.find(function(x){ return x.id === playerId; });
         // reponse d'une autre manche (message en retard) : ignoree
         var staleAnswer = typeof msg.index === 'number' && msg.index !== rooms[code].question;
+        // Reponse recue pendant la pause (avant l'ouverture de la manche) : ignoree
+        if (rooms[code].phase === 'question' && now < rooms[code].roundOpen) staleAnswer = true;
         if (pl && !staleAnswer) {
           // Les points annonces par le telephone ne comptent plus (voir 'found')
           if (msg.done) pl.answered = true;
           broadcastAll(code, { type: 'score_update', players: scoreList(rooms[code]) });
           if (msg.done && rooms[code].phase === 'question') {
-            var allDone = rooms[code].players.every(function(x){ return x.answered; });
+            var allDone = rooms[code].players.every(function(x){ return x.answered || !x.socket; });
             if (allDone) revealQuestion(code);   // sinon : fin du temps (filet du serveur)
           }
         }
